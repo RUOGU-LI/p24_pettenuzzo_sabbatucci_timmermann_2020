@@ -113,6 +113,7 @@ TABLE4_PANEL_A = {
 ## negative only in 2008-2009.
 ## ---------------------------------------------------------------------
 FIGURE3_NEGATIVE_YEARS = (2008, 2009)
+FIGURE3_APPROX_RANGE = (0.0, 0.15)
 
 ## ---------------------------------------------------------------------
 ## PST2023: dividend suspensions identified from Capital IQ, 8-K filings and

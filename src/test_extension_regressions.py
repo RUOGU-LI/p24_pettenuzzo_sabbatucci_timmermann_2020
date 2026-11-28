@@ -81,3 +81,54 @@ def test_out_of_sample_coefficients_never_see_post_sample_targets(monkeypatch):
     assert (out["n_forecasts"] == n_test).all()
     assert out["rmse"].to_numpy() == pytest.approx(10.0)
     assert out["rmse_ratio_to_baseline"].to_numpy() == pytest.approx(1.0)
+
+
+def test_clark_west_separates_real_gains_from_estimation_noise():
+    """A bigger model with a real signal wins; one that only adds noise does not.
+
+    The Clark-West adjustment exists because a nested model that adds a useless
+    regressor still looks worse on raw MSE. With the adjustment its statistic
+    should sit near zero, while a genuine improvement shows up clearly.
+    """
+    rng = np.random.default_rng(0)
+    n = 2000
+    signal, noise, extra = rng.normal(size=(3, n))
+    y = 0.5 * signal + noise
+    small = np.zeros(n)
+    real_gain, _ = cer.clark_west(y - small, y - 0.5 * signal, small, 0.5 * signal)
+    useless = 0.1 * extra
+    noise_gain, _ = cer.clark_west(y - small, y - useless, small, useless)
+    assert real_gain > 3
+    assert abs(noise_gain) < 2
+
+
+def test_robustness_ratio_drops_the_excluded_year():
+    """The ratio without 2020 uses only the other forecast quarters."""
+    dates = pd.date_range("2017-03-31", "2024-12-31", freq="QE")
+    in_2020 = dates.year == 2020
+    base_error = np.ones(len(dates))
+    better_in_2020 = np.where(in_2020, 0.5, 1.0)
+    forecasts = pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "depvar": "dividend",
+                    "spec": spec,
+                    "date": dates,
+                    "y": 0.0,
+                    "forecast": -err,
+                    "error": err,
+                }
+            )
+            for spec, err in (
+                ("baseline", base_error),
+                ("plus_omissions", better_in_2020),
+            )
+        ],
+        ignore_index=True,
+    )
+    out = cer.out_of_sample_robustness(forecasts, excluded_years=(2020,)).iloc[0]
+    assert out["n_excluded"] == int(in_2020.sum()) == 4
+    assert out["rmse_ratio_excluding"] == pytest.approx(1.0)
+    full = cer.summarize_out_of_sample(forecasts)
+    assert full.set_index("spec").loc["plus_omissions", "rmse_ratio_to_baseline"] < 1
