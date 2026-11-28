@@ -1,11 +1,31 @@
 # Methodology
 
-## Approach
+## Daily dividend growth
 
-Describe the analytical approach and methods used in this project.
+Each announcement is matched to the same firm's announcement closest to 365
+days earlier, within 45 days. Aggregate growth on a day is the dollars
+announced by matched firms divided by the same firms' dollars a year earlier.
 
-## Implementation Notes
+## Persistent component
 
-- Key design decisions and trade-offs.
-- Dependencies between pipeline steps.
-- Any caveats or limitations to keep in mind.
+An AR(1) state observed with noise, estimated by maximum likelihood with the
+Kalman filter. The robust version drops days with fewer than five matched
+announcers and uses Student-t measurement errors.
+
+## Predictive regressions
+
+The filtered state at the end of a period predicts next period's growth.
+Newey-West standard errors with three lags.
+
+## Omissions
+
+A regular dividend from an established payer creates an expectation of an
+announcement one year later. If the firm declares no regular dividend from
+45 days before to 100 days after the expected date, and it is still a listed
+common stock, an omission is recorded on the day that window closes.
+
+## Caveats
+
+- The robust filter is a simplified stand-in for the paper's model with jumps
+  and stochastic volatility.
+- Omissions are inferred, not observed, and are detected with a lag.

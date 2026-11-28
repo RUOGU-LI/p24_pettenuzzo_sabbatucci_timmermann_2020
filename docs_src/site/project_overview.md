@@ -1,14 +1,16 @@
 # Project Overview
 
-## p24_pettenuzzo_sabbatucci_timmermann_2020
+## Cash Flow News and Stock Price Dynamics: replication, update and extension
 
-FINM Project 24: Replication and extension of Pettenuzzo, Sabbatucci, and Timmermann (2020).
+This site documents the pipeline that replicates Pettenuzzo, Sabbatucci, and
+Timmermann (2020), updates it through 2024, and extends it with dividend
+omissions inferred from CRSP.
 
 | Section | Description |
 |---------|-------------|
-| Goals | Project objectives and success criteria |
-| Data Sources | Description of datasets and how they are obtained |
-| Methodology | Approach, methods, and implementation details |
+| Goals | What is replicated, what is updated, what is new |
+| Data Sources | Where each table comes from |
+| Methodology | The design choices behind the numbers |
 
 ```{toctree}
 :maxdepth: 1
@@ -18,12 +20,3 @@ project_overview/goals
 project_overview/data_sources
 project_overview/methodology
 ```
-
-## To-Do
-
-- [ ] Define project goals and success criteria
-- [ ] Set up data pipeline and validate outputs
-- [ ] Explore and document datasets
-- [ ] Build initial charts and notebooks
-- [ ] Write up findings
-- [x] Initialize project from template

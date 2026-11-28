@@ -1,0 +1,221 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{adjustbox}
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+
+% Every number and table below is written by the pipeline (src/make_report_tables.py).
+\input{../_output/report_numbers.tex}
+\newcommand{\figpath}[1]{../_output/#1}
+
+\title{Cash Flow News and Stock Price Dynamics:\\ Replication, Update, and an Extension on Omitted Dividends}
+\author{Gaoyuan Li \and Bowen Gong \and Chenqi Wang}
+\date{FINM 32800, Autumn 2026}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Data used for this build:} \DataSource.
+
+\section{What this project does}
+
+Pettenuzzo, Sabbatucci, and Timmermann (2020) build a daily measure of aggregate dividend growth from firm-level dividend announcements. Each announcement is compared with the same firm's announcement one year earlier, and the daily growth rate is split into a persistent component and noise. The persistent component predicts future dividend, GDP, and consumption growth.
+
+We rebuild the daily series from CRSP for \SampleStartYear--\PaperEndYear, extract the persistent component with a simplified filter, and rerun the paper's predictive regressions (Sections \ref{sec:data}--\ref{sec:regressions}). We then update everything through \UpdateEndYear{} (Section \ref{sec:update}), check the data against independent sources (Section \ref{sec:validation}), and extend the paper by adding firms that stopped paying a dividend, which the paper's measure cannot see (Section \ref{sec:extension}).
+
+\textbf{What worked.} Our sample is within \DeclaredGapPct\% of the paper's declaration count, the Figure 1 checkpoints are reproduced, every observation count matches, and the persistent component predicts dividend growth and nominal GDP and consumption growth with the paper's signs and significance, also with data through \UpdateEndYear. \textbf{What did not.} Coefficient sizes differ because our filter is simpler than the paper's; the macro results hold only for nominal growth; and the extension finds that omissions inferred from CRSP add little predictive power (\NCriteriaMet{} of \NCriteria{} pre-set criteria met). \textbf{Data.} CRSP through WRDS, and FRED.
+
+\section{Data}\label{sec:data}
+
+Dividend announcements are ordinary cash dividends in the CRSP distribution file, dated by their declaration date. Table \ref{tab:filters} lists the filters and the rows that survive each one. We end with \NDividendEvents{} firm-day announcements, of which \ShareMatched\% are matched to an announcement by the same firm within \MatchWindowDays{} days of one year earlier.
+
+\begin{table}[H]
+\centering
+\caption{Sample construction, following Section I of the paper. The largest loss comes from the step ``\FilterLargestStep'' (\FilterLargestDrop{} rows, \FilterLargestShare\% of the rows before it). Our \NDeclaredPaperSample{} declarations for 1964--2016 are within \DeclaredGapPct\% of the paper's \PaperDeclared, so the filters select the same population as the paper's.}
+\label{tab:filters}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_filter_counts.tex}}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure1_announcements_2014q2.png}}
+\caption{Replication of Figure 1: dividend announcements in 2014Q2. Our numbers match the paper's checkpoints: on 24 April, \FigOneAprAnnouncers{} matched firms announce \$\FigOneAprDollarsBn{}bn (paper: \PaperFigOneAprAnnouncers{} and \$\PaperFigOneAprDollarsBn{}bn), and on 22 June a single firm gives a gross growth rate of \FigOneJunGrowth{} (paper: \PaperFigOneJunGrowth). Thin days like this are why the daily series is noisy.}
+\label{fig:fig1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure2_bottom_up_vs_top_down.png}}
+\caption{Replication of Figure 2: bottom-up growth from announcements (top) against the top-down measure implied by the CRSP value-weighted index (bottom), \SampleStartYear--\PaperEndYear. The bottom-up series has a growth rate on \ShareDaysWithGrowth\% of trading days; the top-down series records dividends when they go ex and is far noisier. At annual frequency the two agree closely (Section \ref{sec:validation}).}
+\label{fig:fig2}
+\end{figure}
+
+\section{The persistent component}\label{sec:persistent}
+
+Daily log growth $d_t$ is modelled as $d_t = \mu_t + e_t$ with $\mu_{t+1} = \bar\mu + \phi(\mu_t - \bar\mu) + \sigma_\mu \eta_{t+1}$, estimated by maximum likelihood with the Kalman filter. The Gaussian version is the paper's no-jump benchmark. The paper's full model adds jumps and stochastic volatility; we replace it with a robust filter that treats days with fewer than \MinAnnouncersRobust{} matched announcers as missing and gives measurement errors a Student-$t$ distribution with \StudentTDof{} degrees of freedom.
+
+\begin{table}[H]
+\centering
+\caption{State-space parameter estimates next to the paper's Table I. Even without jumps or stochastic volatility, the robust filter's persistence (\PhiRobust) and long-run mean (\MuBarRobust) are close to the paper's (\PaperPhi{} and \PaperMuBar), so our persistent component moves on the same slow time scale. The temporary-shock row is not comparable across models: for the robust filter it is the scale of a $t$ distribution.}
+\label{tab:params}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_state_space_params.tex}}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure3_persistent_component.png}}
+\caption{Replication of Figure 3: persistent component from the no-jump model (top) and from the robust filter (bottom). The robust component runs from \FigThreeMin{} to \FigThreeMax{} and is negative only in \FigThreeNegYears, in line with the paper's smooth series between about \PaperFigThreeLow{} and \PaperFigThreeHigh{} that turns negative in \PaperFigThreeNegYears. Day-to-day changes of the no-jump component are \NoJumpRoughness{} times as large. The test range of \TolFigThreeLow{} to \TolFigThreeHigh{} was set after seeing the results.}
+\label{fig:fig3}
+\end{figure}
+
+\section{Predictive regressions}\label{sec:regressions}
+
+All regressions use the filtered state, which at each date uses observations up to that date only (its parameters are estimated on the whole sample, so these regressions are in sample), and Newey--West standard errors with \NeweyWestLags{} lags. The replication standard is the sign and significance of the persistent-component coefficient.
+
+\begin{table}[H]
+\centering
+\caption{Replication of Table II, Panel A: dividend growth on the lagged persistent component, $t$-statistics in parentheses. ``Replication'' and ``Paper'' use \SampleStartYear--\PaperEndYear; ``Update'' extends to \UpdateEndYear. The persistent component predicts dividend growth in the paper's sample ($t$ = \TwoQT{} quarterly, \TwoAT{} annual) and in the update ($t$ = \TwoQTUpd{} and \TwoATUpd). Our quarterly coefficient (\TwoQCoef) differs from the paper's (\PaperTwoQCoef) because our filter differs, so this replicates sign and significance, not size.}
+\label{tab:table2}
+\adjustbox{max width=\textwidth}{\input{\figpath{table2_panel_a.tex}}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Replication of Table IV, Panel A: quarterly GDP and consumption growth on the lagged persistent component. The paper does not say whether growth is real or nominal, so both are shown against the same published numbers. With nominal growth all four published coefficients are positive and significant ($t$ from \FourNominalMinT{} to \FourNominalMaxT), and they stay so in the update ($t$ from \FourNominalMinTUpd{} to \FourNominalMaxTUpd). With real growth no coefficient is significant ($|t| \le$ \FourRealMaxT). We chose nominal growth as the replication target after seeing these results. The memo rows show that the persistent component predicts inflation.}
+\label{tab:table4}
+\adjustbox{max width=\textwidth}{\input{\figpath{table4_panel_a.tex}}}
+\end{table}
+
+Nominal growth is real growth plus inflation, and the coefficients add up in the same way. For GDP without the lag, the coefficient on the persistent component is \BetaGdpNominal{} for nominal growth, \BetaGdpReal{} for real growth and \BetaInflation{} for inflation (the memo rows of Table \ref{tab:table4}). In our data the paper's link from dividend news to GDP and consumption runs through inflation, not through real activity.
+
+\section{Update}\label{sec:update}
+
+The ``Update'' columns of Tables \ref{tab:table2} and \ref{tab:table4} re-estimate everything on \SampleStartYear--\UpdateEndYear. Figure \ref{fig:update} shows the persistent component over the longer sample.
+
+\textbf{Did the result hold up after publication?} For dividend growth, yes: with data through \UpdateEndYear{} the persistent component still predicts it ($t$ = \TwoQTUpd{} quarterly, \TwoATUpd{} annual). For GDP and consumption it holds for nominal growth ($t$ from \FourNominalMinTUpd{} to \FourNominalMaxTUpd) and, as in the paper's sample, not for real growth ($|t| \le$ \FourRealMaxTUpd). The macro link still runs through inflation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure_update_persistent_component.png}}
+\caption{The persistent component through \UpdateEndYear. The dashed line marks the end of the paper's sample. In 2020 the component falls to \MuLowCovid, the first large downturn the paper did not see; its 2008--2009 low was \MuLowCrisis.}
+\label{fig:update}
+\end{figure}
+
+\section{Data validation}\label{sec:validation}
+
+Table \ref{tab:validation} lists every check, its tolerance, and its outcome. Tolerances are in \texttt{settings.py} and were fixed before the results, with two exceptions stated where they occur: the 2008 and 2009 suspension checks (Section \ref{sec:extension}) and the Figure 3 range.
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{Data validation: \NChecksPassed{} of \NChecks{} checks pass. Identities hold exactly; our bottom-up dollars are a median \TopdownRatio{} of the dividends implied by the CRSP index, with annual growth correlated at \TopdownCorr; and the paper's declaration count and Figure 1 checkpoints are reproduced (``paper'' rows). The inputs behave like the paper's, which is what the replication rests on.}
+\label{tab:validation}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_validation.tex}}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure_validation.png}}
+\caption{Validation through time. Top: dollars announced by common stocks against dollars paid by all index constituents; they move together, with annual growth correlated at \TopdownCorr. Bottom: median announcers per trading day. Every year has a median of at least \MinMedianAnnouncers{} announcers (lowest in \MinMedianAnnouncersYear) and a growth rate on at least \MinCoverage\% of trading days, so there are no gaps that could distort the daily series.}
+\label{fig:validation}
+\end{figure}
+
+\section{Extension: firms that stopped paying}\label{sec:extension}
+
+\subsection{The gap}
+The paper's growth rate uses only firms that announce a dividend both today and one year earlier. A firm that stops paying leaves the numerator and the denominator together, so the measure never registers it. The authors later added suspensions that they hand-collected from Capital IQ, 8-K filings, and press releases, starting in 2005 (Pettenuzzo, Sabbatucci, and Timmermann, 2023). We ask whether the same idea can be carried out with CRSP alone, for the whole sample since \SampleStartYear, and whether it adds predictive power.
+
+\subsection{Method}
+A regular dividend announced by an established payer creates an expectation of an announcement one year later. If the firm declares no regular dividend from \OmissionGraceDays{} days before to \OmissionLateDays{} days after the expected date, and it is still a listed common stock, we record an omission on the day that window closes. The window is longer on the late side because, with a symmetric window, firms that only moved their board meeting by two or three months were flagged; we found this by checking the largest inferred suspenders of 2008 and 2009 by name. This gives \NOmissions{} missed payments by \NSuspendingFirms{} suspending firms, and \NInitiations{} initiations by the mirror-image rule.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure_omission_index.png}}
+\caption{Omitted dividends as a share of expected dividend dollars (top) and initiations as a share of announcements (bottom), quarterly. Omissions average \OmissionMeanShare\% and peak at \OmissionPeakShare\% in \OmissionPeakQuarter; the 2020 high is \OmissionCovidShare\%.}
+\label{fig:omission}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Inferred suspensions per year next to the hand-collected counts of Pettenuzzo, Sabbatucci, and Timmermann (2023). Definitions differ: theirs are announced suspensions (2020 covers January--September), ours are missed payments inferred from CRSP. In 2020 we find \SuspOursTwenty{} against their \SuspHandTwenty; in 2008 and 2009 ours are \SuspRatioCrisis{} times theirs (\SuspOursEight{} and \SuspOursNine{} against \SuspHandEight{} and \SuspHandNine). Table \ref{tab:handcheck} shows the extra firms are real suspensions.}
+\label{tab:suspensions}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_suspension_counts.tex}}}
+\end{table}
+
+Our count is \SuspRatioCrisis{} times the hand-collected count in 2008 and 2009, which our validation tolerance of \SuspensionTolPct\% did not allow. To see whether the extra firms are errors, we checked \NHandChecked{} small banks that our rule flags in 2009 against their filings. All \NHandConfirmed{} stopped paying around the date we infer, and only \NHandStandAlone{} announced it in a stand-alone release; the others mentioned it inside an earnings release, only in the annual report, or not at all. A list built from announcements misses such quiet suspensions. For 2008 and 2009 the check is therefore that our count is at least the hand-collected count. We made this change after seeing the results, and 2020 keeps the original tolerance.
+
+\begin{table}[H]
+\centering
+\small
+\caption{Hand check of inferred 2009 suspensions against company filings (sources in \texttt{data\_manual/suspension\_hand\_check.csv}). Every checked bank did stop paying, and most did not announce it on its own, which is why announcement-based counts are lower than ours.}
+\label{tab:handcheck}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_suspension_hand_check.tex}}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure_suspension_counts.png}}
+\caption{Firms starting a dividend suspension, by year, inferred from CRSP (bars) and hand-collected (dots). Our series covers \SampleStartYear--\UpdateEndYear; the hand-collected one starts in 2005. The 2008--2009 gap is the quiet suspensions of Table \ref{tab:handcheck}.}
+\label{fig:suspensions}
+\end{figure}
+
+\subsection{Growth including omissions}
+An omitting firm enters the growth rate with zero in the numerator and its prior-year dividend in the denominator. Figure \ref{fig:muext} compares the resulting persistent component with the paper's.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{\figpath{figure_mu_with_omissions.png}}
+\caption{Persistent component with and without omitted dividends, 2005--\UpdateEndYear. ``Real-time'' dates an omission when it becomes known; ``expected-date'' dates it when the dividend was due. Counting omissions lowers the component by \MuExtGapPp{} percentage points on average and by more in 2009 (mean \MuExtNineMean{} against \MuNineMean), but the two series stay close (correlation \MuExtCorr).}
+\label{fig:muext}
+\end{figure}
+
+\subsection{Do omissions add predictive power?}
+
+\begin{table}[H]
+\centering
+\scriptsize
+\caption{In-sample regressions, \SampleStartYear--\UpdateEndYear. Each block adds the omission share (and the initiation share) to the paper's specification, or replaces the persistent component with the one that includes omissions. For dividend growth the omission share has the expected negative sign but is not significant ($t$ = \OmissionTDividend); for GDP and consumption it is not significant either ($t$ = \OmissionTGdp{} and \OmissionTConsumption). With the omission share added, the persistent component stays significant ($t \ge$ \MuMinTWithOmissions), and so does the component that includes omissions ($t \ge$ \MuExtMinT).}
+\label{tab:extreg}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_extension_regressions.tex}}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Out-of-sample root mean squared forecast error relative to the baseline. All parameters are frozen at the end of \PaperEndYear; forecasts start in \OosStartYear{} (\OosNForecasts{} quarters). A value below one means the specification beats the paper's. Adding the omission share lowers the dividend-growth RMSE by \OosGainPct\%.}
+\label{tab:oos}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_extension_oos.tex}}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\small
+\caption{How much weight the out-of-sample result can bear (checks added after the results). The Clark--West test asks whether each specification forecasts better than the baseline; the last column drops the \NExcludedForecasts{} forecasts made in \ExcludedYears. For dividend growth the gain is not significant ($t$ = \CwTDividend, one-sided $p$ = \CwPDividend), and without the \ExcludedYears{} forecasts the ratio is \OosRatioExclDividend.}
+\label{tab:oosrob}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_extension_oos_robustness.tex}}}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Success criteria fixed before the analysis was run: \NCriteriaMet{} of \NCriteria{} are met. The omission share is not significant ($t$ = \OmissionTDividend{} against a threshold of $-$\SignificanceT). Criterion 3 is met with a ratio of \OosRmseRatioDividend, narrowly, and Table \ref{tab:oosrob} shows it rests on the \ExcludedYears{} forecasts.}
+\label{tab:scorecard}
+\adjustbox{max width=\textwidth}{\input{\figpath{table_extension_scorecard.tex}}}
+\end{table}
+
+Omissions point the expected way for dividend growth but add little once the persistent component is known. With the first, symmetric version of the omission window, criterion 1 was met. We widened the window to remove false omissions found in validation, not to change the result, and did not tune it further.
+
+\section{Design choices and limits}
+
+\begin{itemize}
+\item \textbf{Prior-year match.} The paper matches on the same fiscal quarter one year earlier without stating a rule. We take the announcement closest to 365 days earlier within \MatchWindowDays{} days.
+\item \textbf{Real or nominal growth in Table IV.} The paper does not say which it uses, and its consumption source (NIPA Table 2.3.5) is in current dollars. We ran both. Nominal growth reproduces all four published columns; real growth does not. We chose nominal as the replication target after seeing these results, and report the real-growth results alongside.
+\item \textbf{Filter.} Our robust filter is a stand-in for the paper's model with jumps and stochastic volatility, so coefficient magnitudes are not expected to match.
+\item \textbf{Omissions are inferred.} CRSP records only dividends that were paid. An omission is detected \OmissionLateDays{} days after the dividend was due, and a firm that moves its declaration date by more than that is flagged by mistake. Because the late window is longer than a quarter, a single skipped quarter or a cut to semi-annual payments is not counted: the measure catches suspensions. Firms delisted for performance before the window closes are dropped; keeping them changes annual counts only slightly (README, Extension).
+\item \textbf{Short out-of-sample window.} The post-\PaperEndYear{} sample has \OosNForecasts{} quarterly forecasts, so the out-of-sample gain is not significant (Table \ref{tab:oosrob}).
+\item \textbf{Choices made after seeing results.} Nominal growth as the Table IV target, the Figure 3 test range, the one-sided 2008 and 2009 suspension checks, the wider omission window, and the out-of-sample robustness checks. Each is stated where it is used.
+\end{itemize}
+
+\end{document}
