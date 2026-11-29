@@ -60,7 +60,8 @@ You need:
 
 - a WRDS account with access to CRSP,
 - [conda](https://github.com/conda-forge/miniforge) (or mamba),
-- a LaTeX distribution with `latexmk` on your path
+- a LaTeX distribution with `latexmk`, XeLaTeX and BibTeX on your path; MacTeX
+  and TeX Live include all three
   ([Mac](https://tug.org/mactex/mactex-download.html),
   [Windows](https://tug.org/texlive/windows.html#install)).
 

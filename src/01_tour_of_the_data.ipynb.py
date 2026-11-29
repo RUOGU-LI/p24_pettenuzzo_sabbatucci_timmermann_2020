@@ -24,6 +24,13 @@
 # series, the persistent component, and the extension on omitted dividends.
 
 # %%
+"""A tour of the cleaned data and the analysis.
+
+Loads the tables that `doit` builds (announcements, daily growth, persistent
+component, regressions, omissions) and shows each one briefly. It computes
+nothing that the pipeline does not already compute.
+"""
+
 from pathlib import Path
 
 import matplotlib.pyplot as plt
