@@ -17,12 +17,17 @@ paper           numbers printed in the paper: the sample size and the three
                 Figure 1 checkpoints
 extension       our CRSP-inferred suspension counts against the
                 hand-collected counts of Pettenuzzo, Sabbatucci and
-                Timmermann (2023), and a hand check of inferred suspensions
-                against company filings (data_manual/)
+                Timmermann (2023), a hand check of inferred suspensions
+                against company filings (data_manual/), and how often an
+                inferred suspension is followed by a regular dividend within
+                a quarter of being detected (a sign that CRSP lost or
+                misdated a declaration)
 
-Tolerances come from settings.py and were fixed before any result existed.
+Tolerances come from settings.py. They were fixed before any result existed,
+except the two settings.py marks as added after the first run on CRSP data.
 "paper" and "extension" checks need real CRSP data and are marked not
-applicable when the pipeline runs on synthetic data.
+applicable when the pipeline runs on synthetic data; the quick-resumption
+check is a property of the data and runs on both.
 
 This script records results; it does not stop the pipeline. The pytest file
 test_validation.py asserts that every applicable check passed.
@@ -46,6 +51,7 @@ from settings import (
     DAYS_IN_YEAR,
     END_DATE,
     MATCH_WINDOW_DAYS,
+    OMISSION_LATE_DAYS,
     PAPER_END_DATE,
     START_DATE,
     SUSPENSION_YEARS_AT_LEAST,
@@ -55,6 +61,7 @@ from settings import (
     TOL_CHECKPOINT_GROWTH_ABS,
     TOL_COVERAGE_MIN_SHARE,
     TOL_OBS_COUNT_REL,
+    TOL_QUICK_RESUMPTION_MAX,
     TOL_SUSPENSION_COUNT_REL,
     TOL_TOPDOWN_GROWTH_CORR_MIN,
     TOL_TOPDOWN_RATIO_RANGE,
@@ -68,6 +75,9 @@ HAND_CHECK_FILE = "suspension_hand_check.csv"
 CHECKS_FILE = "validation_checks.parquet"
 RECONCILIATION_FILE = "validation_annual_reconciliation.parquet"
 COVERAGE_FILE = "validation_annual_coverage.parquet"
+QUICK_RESUMPTION_FILE = "validation_quick_resumption.parquet"
+FIRST_RULE = "declarations only (before the date correction)"
+CURRENT_RULE = "declarations and ex-dates (current)"
 
 
 def _check(kind, name, value, benchmark, tolerance, passed, applicable=True):
@@ -332,6 +342,54 @@ def extension_checks(annual_counts, omissions, hand_check, real_data):
     return rows
 
 
+def quick_resumption_table(omissions, matched, declarations, ex_dates, dsenames):
+    """Suspension starts followed by a regular dividend soon after, by year.
+
+    For the current rule and for the rule before the correction for CRSP's
+    declaration dates (declarations only, expectations from any regular
+    dividend; version 2 in the README). In both
+    cases "followed by a regular dividend" looks at declarations and
+    ex-dates, so the two rows are measured the same way. Years are those of
+    the expected date, as in the annual suspension counts.
+    """
+    first_run = calc_omissions.infer_omissions(
+        calc_omissions.build_expectations(
+            matched, declarations, dsenames, recurring_only=False
+        )
+    )
+    frames = []
+    for rule, om in [(FIRST_RULE, first_run), (CURRENT_RULE, omissions)]:
+        starts = om[om["is_spell_start"]]
+        quick = calc_omissions.quick_resumptions(starts, declarations, ex_dates)
+        by_year = (
+            pd.DataFrame({"year": starts["expected_date"].dt.year, "quick": quick})
+            .groupby("year")
+            .agg(starts=("quick", "size"), quick=("quick", "sum"))
+            .reset_index()
+        )
+        frames.append(by_year.assign(rule=rule))
+    table = pd.concat(frames, ignore_index=True)
+    table["quick"] = table["quick"].astype(int)
+    return table[["rule", "year", "starts", "quick"]]
+
+
+def quick_resumption_checks(table):
+    """At most TOL_QUICK_RESUMPTION_MAX of suspension starts resume soon after."""
+    current = table[table["rule"] == CURRENT_RULE]
+    share = current["quick"].sum() / max(current["starts"].sum(), 1)
+    return [
+        _check(
+            "extension",
+            "Suspension starts followed by a regular dividend within "
+            f"{OMISSION_LATE_DAYS} days",
+            share,
+            np.nan,
+            f"at most {TOL_QUICK_RESUMPTION_MAX}",
+            share <= TOL_QUICK_RESUMPTION_MAX,
+        )
+    ]
+
+
 def plot_validation(reconciliation, coverage):
     """Figure with the reconciliation and the coverage through time."""
     fig, axes = plt.subplots(2, 1, figsize=(7, 6))
@@ -363,8 +421,14 @@ def plot_validation(reconciliation, coverage):
 
 
 def run_validation(data_dir=DATA_DIR):
-    """Run every check. Returns (checks, reconciliation, coverage)."""
+    """Run every check.
+
+    Returns (checks, reconciliation, coverage, quick_resumption).
+    """
     events = clean_dividends.load_dividend_events(data_dir)
+    declarations = clean_dividends.load_declarations(data_dir)
+    ex_dates = clean_dividends.load_ex_dates(data_dir)
+    dsenames = pull_crsp.load_dsenames(data_dir)
     matched = calc_dividend_growth.load_matched_events(data_dir)
     calendar_daily = calc_dividend_growth.load_daily_growth_calendar(data_dir)
     daily = calc_dividend_growth.load_daily_growth(data_dir)
@@ -375,14 +439,16 @@ def run_validation(data_dir=DATA_DIR):
 
     reconciliation = annual_reconciliation(calendar_daily, topdown)
     coverage = annual_coverage(daily)
+    quick = quick_resumption_table(omissions, matched, declarations, ex_dates, dsenames)
     rows = (
         identity_checks(events, matched, calendar_daily, daily)
         + reconciliation_checks(reconciliation)
         + coverage_checks(coverage)
         + paper_checks(events, calendar_daily, real_data)
         + extension_checks(annual_counts, omissions, load_hand_check(), real_data)
+        + quick_resumption_checks(quick)
     )
-    return pd.DataFrame(rows), reconciliation, coverage
+    return pd.DataFrame(rows), reconciliation, coverage, quick
 
 
 def load_checks(data_dir=DATA_DIR):
@@ -390,12 +456,18 @@ def load_checks(data_dir=DATA_DIR):
     return pd.read_parquet(Path(data_dir) / CHECKS_FILE)
 
 
+def load_quick_resumption(data_dir=DATA_DIR):
+    """Load the quick-resumption counts by rule and year."""
+    return pd.read_parquet(Path(data_dir) / QUICK_RESUMPTION_FILE)
+
+
 if __name__ == "__main__":
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    checks, reconciliation, coverage = run_validation()
+    checks, reconciliation, coverage, quick = run_validation()
     checks.to_parquet(DATA_DIR / CHECKS_FILE, index=False)
     reconciliation.to_parquet(DATA_DIR / RECONCILIATION_FILE, index=False)
     coverage.to_parquet(DATA_DIR / COVERAGE_FILE, index=False)
+    quick.to_parquet(DATA_DIR / QUICK_RESUMPTION_FILE, index=False)
     plot_validation(reconciliation, coverage)
     print(checks.to_string(index=False))
     failed = checks[checks["applicable"] & ~checks["passed"]]

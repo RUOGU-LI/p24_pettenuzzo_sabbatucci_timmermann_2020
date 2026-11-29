@@ -7,7 +7,8 @@ checks that the simulated tables have the schema the pipeline expects.
 
 The thresholds are deliberately loose. The simulator plants firms that shift
 their declaration dates, which the rule is known to misclassify, so precision
-cannot be 1.
+cannot be 1. It also records some dividends without a declaration date, as
+CRSP does; the rule must not read those as suspensions.
 """
 
 from itertools import pairwise
@@ -35,14 +36,19 @@ def pipeline():
     events, declarations, counts = clean_dividends.clean_dividend_events(
         raw["dsedist"], raw["dsenames"]
     )
+    ex_dates = clean_dividends.dividend_ex_dates(raw["dsedist"], raw["dsedist_undated"])
     matched = cdg.match_prior_year(events)
     daily = cdg.daily_growth_on_trading_days(matched, raw["dsi"]["date"])
-    expectations = co.build_expectations(matched, declarations, raw["dsenames"])
+    expectations = co.build_expectations(
+        matched, declarations, raw["dsenames"], ex_dates=ex_dates
+    )
     omissions = co.infer_omissions(expectations)
     return {
         "raw": raw,
         "events": events,
         "matched": matched,
+        "declarations": declarations,
+        "ex_dates": ex_dates,
         "daily": daily,
         "omissions": omissions,
         "counts": counts,
@@ -81,6 +87,30 @@ def test_inferred_suspensions_are_mostly_real(pipeline):
     truth = pipeline["raw"]["truth_suspensions"]
     real = _near(starts, truth, "expected_date", "first_missed_date")
     assert real.mean() >= MIN_PRECISION
+
+
+def test_undated_dividends_do_not_become_suspensions(pipeline):
+    """The simulator drops the declaration date of 1% of dividends.
+
+    Counting declarations only, some of those gaps look like suspensions that
+    were never planted; with ex-dates they do not. The corrected rule finds
+    fewer unplanted suspension starts than the declaration-only rule.
+    """
+    truth = pipeline["raw"]["truth_suspensions"]
+    old = co.infer_omissions(
+        co.build_expectations(
+            pipeline["matched"],
+            pipeline["declarations"],
+            pipeline["raw"]["dsenames"],
+        )
+    )
+
+    def unplanted(omissions):
+        starts = omissions[omissions["is_spell_start"]]
+        real = _near(starts, truth, "expected_date", "first_missed_date")
+        return int((~real).sum())
+
+    assert unplanted(pipeline["omissions"]) < unplanted(old)
 
 
 def test_robust_filter_recovers_the_planted_component(pipeline):

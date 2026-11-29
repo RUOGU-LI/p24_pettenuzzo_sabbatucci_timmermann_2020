@@ -26,7 +26,8 @@ What is simulated
   year-over-year growth of announcers is a noisy signal of mu_t.
 - Suspensions (more likely in the crises), resumptions, initiations, special
   dividends, same-day duplicates, weekend declarations, missing prices,
-  timing shifts.
+  timing shifts, and dividends recorded without a declaration date (they go
+  to the separate undated table, as in the real pull).
 - A daily value-weighted index whose dividend yield comes from the simulated
   payments, and quarterly macro series whose growth loads on mu_t.
 """
@@ -49,6 +50,8 @@ CRISES = {
     "covid": ("2020-03-01", "2021-03-31", 0.12, 0.06),
 }
 BASE_SUSPENSION_HAZARD = 0.001
+## Share of regular dividends recorded without a declaration date.
+UNDATED_SHARE = 0.01
 FREQUENCIES = {
     # payments per year: (third digit of distcd, probability)
     4: (3, 0.85),
@@ -281,13 +284,28 @@ def _simulate_fred(mu, rng):
     return fred
 
 
+def _drop_declaration_dates(dsedist, rng, share=UNDATED_SHARE):
+    """Move a share of regular dividends to a table without declaration dates.
+
+    CRSP records some dividends without a declaration date. The real pull
+    keeps them apart (crsp_dsedist_undated), and so does this.
+    """
+    key = ["permno", "dclrdt", "distcd", "divamt"]
+    distributions = dsedist.drop_duplicates(key)
+    regular = distributions[distributions["distcd"] != 1272]
+    chosen = regular.sample(frac=share, random_state=rng)
+    is_chosen = dsedist.set_index(key).index.isin(chosen.set_index(key).index)
+    undated = chosen[["permno", "distcd", "divamt", "exdt", "rcrddt", "paydt"]]
+    return dsedist[~is_chosen].reset_index(drop=True), undated.reset_index(drop=True)
+
+
 @lru_cache(maxsize=1)
 def simulate_crsp(seed=SEED, n_firms=N_FIRMS):
     """Simulate every raw table and the truth behind them.
 
-    Returns a dict with the keys dsedist, dsenames, dsedelist, dsi, fred
-    (same schemas as the real pulls) and truth_mu, truth_suspensions,
-    truth_initiations.
+    Returns a dict with the keys dsedist, dsedist_undated, dsenames,
+    dsedelist, dsi, fred (same schemas as the real pulls) and truth_mu,
+    truth_suspensions, truth_initiations.
     """
     rng = np.random.default_rng(seed)
     sample_start = pd.Timestamp(PULL_START_DATE)
@@ -313,12 +331,17 @@ def simulate_crsp(seed=SEED, n_firms=N_FIRMS):
     dsenames = pd.DataFrame(names)
     dsedelist = pd.DataFrame(delists, columns=["permno", "dlstdt", "dlstcd"])
     dsedelist["dlstdt"] = pd.to_datetime(dsedelist["dlstdt"])
+    # The index pays every dividend, dated or not.
+    dsi = _simulate_index(dsedist, dsenames, bdays, rng)
+    fred = _simulate_fred(mu, rng)
+    dsedist, undated = _drop_declaration_dates(dsedist, np.random.default_rng(seed + 1))
     return {
         "dsedist": dsedist,
+        "dsedist_undated": undated,
         "dsenames": dsenames,
         "dsedelist": dsedelist,
-        "dsi": _simulate_index(dsedist, dsenames, bdays, rng),
-        "fred": _simulate_fred(mu, rng),
+        "dsi": dsi,
+        "fred": fred,
         "truth_mu": mu.rename_axis("date").reset_index(),
         "truth_suspensions": pd.DataFrame(
             suspensions, columns=["permno", "first_missed_date"]

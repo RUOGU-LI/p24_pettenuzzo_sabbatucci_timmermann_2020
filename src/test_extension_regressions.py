@@ -132,3 +132,35 @@ def test_robustness_ratio_drops_the_excluded_year():
     assert out["rmse_ratio_excluding"] == pytest.approx(1.0)
     full = cer.summarize_out_of_sample(forecasts)
     assert full.set_index("spec").loc["plus_omissions", "rmse_ratio_to_baseline"] < 1
+
+
+def test_clark_west_only_for_specifications_nested_in_the_baseline():
+    """mu_ext replaces the persistent component, so it is not nested in the
+    baseline: no Clark-West statistic, but the RMSE ratio is still reported."""
+    dates = pd.date_range("2017-03-31", "2024-12-31", freq="QE")
+    rng = np.random.default_rng(1)
+    forecasts = pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "depvar": "dividend",
+                    "spec": spec,
+                    "date": dates,
+                    "y": 0.0,
+                    "forecast": f,
+                    "error": -f,
+                }
+            )
+            for spec, f in (
+                ("baseline", rng.normal(size=len(dates))),
+                ("plus_omissions", rng.normal(size=len(dates))),
+                ("mu_ext", rng.normal(size=len(dates))),
+            )
+        ],
+        ignore_index=True,
+    )
+    out = cer.out_of_sample_robustness(forecasts).set_index("spec")
+    assert np.isfinite(out.loc["plus_omissions", "clark_west_t"])
+    assert np.isnan(out.loc["mu_ext", "clark_west_t"])
+    assert np.isnan(out.loc["mu_ext", "clark_west_p"])
+    assert np.isfinite(out.loc["mu_ext", "rmse_ratio_excluding"])

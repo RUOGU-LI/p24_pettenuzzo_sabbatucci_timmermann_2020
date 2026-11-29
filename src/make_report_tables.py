@@ -37,6 +37,7 @@ from settings import (
     START_DATE,
     STUDENT_T_DOF,
     TOL_FIGURE3_RANGE,
+    TOL_QUICK_RESUMPTION_MAX,
     TOL_SUSPENSION_COUNT_REL,
     config,
 )
@@ -190,6 +191,21 @@ def table4_panel_a(results):
     write_table(pd.DataFrame(rows), "table4_panel_a", column_format="lrrrrrr")
 
 
+def format_check_value(value, check):
+    """Readable value for the validation table.
+
+    Dollar amounts in millions or billions, counts with thousands separators,
+    shares and ratios with three decimals.
+    """
+    if pd.isna(value):
+        return ""
+    if "dollars" in check and abs(value) >= 1e6:
+        return f"${value / 1e9:.2f}bn" if abs(value) >= 1e9 else f"${value / 1e6:.1f}m"
+    if float(value).is_integer():
+        return f"{value:,.0f}"
+    return f"{value:.3f}"
+
+
 def table_validation(checks):
     """Every validation check with its tolerance and outcome."""
     df = checks.copy()
@@ -203,10 +219,12 @@ def table_validation(checks):
         {
             "Kind": df["kind"],
             "Check": df["check"],
-            "Value": df["value"].map(lambda v: "" if pd.isna(v) else f"{v:,.4g}"),
-            "Benchmark": df["benchmark"].map(
-                lambda v: "" if pd.isna(v) else f"{v:,.4g}"
-            ),
+            "Value": [
+                format_check_value(v, c) for v, c in zip(df["value"], df["check"])
+            ],
+            "Benchmark": [
+                format_check_value(v, c) for v, c in zip(df["benchmark"], df["check"])
+            ],
             "Tolerance": df["tolerance"],
             "Result": df.apply(outcome, axis=1),
         }
@@ -306,8 +324,12 @@ def table_extension_oos_robustness(robustness):
                 {
                     "Growth": dep_label,
                     "Specification": spec_label,
-                    "Clark-West t": f"{r['clark_west_t']:.2f}",
-                    "One-sided p": f"{r['clark_west_p']:.2f}",
+                    "Clark-West t": "n/a"
+                    if pd.isna(r["clark_west_t"])
+                    else f"{r['clark_west_t']:.2f}",
+                    "One-sided p": "n/a"
+                    if pd.isna(r["clark_west_p"])
+                    else f"{r['clark_west_p']:.2f}",
                     f"RMSE ratio without {excluded}": f"{r['rmse_ratio_excluding']:.3f}",
                 }
             )
@@ -427,6 +449,13 @@ def _check(checks, text):
     if len(row) != 1:
         raise ValueError(f"expected one validation check matching {text!r}")
     return row.iloc[0]
+
+
+def describe_t(tstat, threshold=SIGNIFICANCE_T):
+    """'positive and significant', 'negative and significant' or 'not significant'."""
+    if abs(tstat) < threshold:
+        return "not significant"
+    return ("positive" if tstat > 0 else "negative") + " and significant"
 
 
 def _years(years):
@@ -606,6 +635,7 @@ def finding_numbers(
         row = ext_row(depvar, "plus_omissions", "omission_share")
         out[f"OmissionCoef{name}"] = f"{row['coef']:.3f}"
         out[f"OmissionT{name}"] = f"{row['tstat']:.2f}"
+        out[f"OmissionDesc{name}"] = describe_t(row["tstat"])
     base = ext_row("dividend", "baseline", "mu")
     plus = ext_row("dividend", "plus_omissions", "mu")
     out["AdjRsqGainPp"] = f"{100 * (plus['adj_r2'] - base['adj_r2']):.2f}"
@@ -625,7 +655,11 @@ def finding_numbers(
     out["NCriteria"] = f"{len(scorecard)}"
     out["SignificanceT"] = f"{SIGNIFICANCE_T:.2f}"
     div = oos[(oos["depvar"] == "dividend") & (oos["spec"] == "plus_omissions")].iloc[0]
-    out["OosGainPct"] = f"{100 * (1 - div['rmse_ratio_to_baseline']):.1f}"
+    change = 100 * (div["rmse_ratio_to_baseline"] - 1)
+    out["OosChangeDividend"] = (
+        f"{'raises' if change > 0 else 'lowers'} the dividend-growth RMSE "
+        f"by {abs(change):.1f}\\%"
+    )
     rob = robustness.set_index(["depvar", "spec"])
     for name, depvar in (
         ("Dividend", "dividend"),
@@ -636,10 +670,44 @@ def finding_numbers(
         out[f"CwT{name}"] = f"{r['clark_west_t']:.2f}"
         out[f"CwP{name}"] = f"{r['clark_west_p']:.2f}"
         out[f"OosRatioExcl{name}"] = f"{r['rmse_ratio_excluding']:.3f}"
+    nested = robustness[robustness["spec"] != "mu_ext"]
+    n_sig = int((nested["clark_west_p"] < 0.05).sum())
+    out["CwSummary"] = (
+        f"None of the {len(nested)} specifications that add the omission share "
+        "beats the baseline at the 5\\% level"
+        if n_sig == 0
+        else f"{n_sig} of the {len(nested)} specifications that add the omission "
+        "share beat the baseline at the 5\\% level"
+    )
     out["NExcludedForecasts"] = (
         f"{int(rob.loc[('dividend', 'plus_omissions'), 'n_excluded'])}"
     )
     out["ExcludedYears"] = _years(calc_extension_regressions.ROBUSTNESS_EXCLUDED_YEARS)
+    return out
+
+
+def omission_rule_numbers(quick, n_undated):
+    """Numbers about the correction of the omission rule.
+
+    quick is validate_data's table of suspension starts and quick
+    resumptions, by rule and year; n_undated the number of ordinary dividends
+    CRSP records without a declaration date.
+    """
+    out = {"NUndatedDividends": f"{n_undated:,}"}
+    for name, rule in (
+        ("First", validate_data.FIRST_RULE),
+        ("Now", validate_data.CURRENT_RULE),
+    ):
+        rows = quick[quick["rule"] == rule]
+        share = rows["quick"].sum() / max(rows["starts"].sum(), 1)
+        out[f"QuickShare{name}"] = f"{100 * share:.1f}"
+        out[f"NSuspensionStarts{name}"] = f"{int(rows['starts'].sum()):,}"
+    first = quick[quick["rule"] == validate_data.FIRST_RULE].set_index("year")
+    worst = first["quick"].idxmax()
+    out["QuickWorstYear"] = f"{int(worst)}"
+    out["QuickWorstStarts"] = f"{int(first.loc[worst, 'starts'])}"
+    out["QuickWorstCount"] = f"{int(first.loc[worst, 'quick'])}"
+    out["TolQuickResumptionPct"] = f"{100 * TOL_QUICK_RESUMPTION_MAX:.0f}"
     return out
 
 
@@ -678,6 +746,12 @@ if __name__ == "__main__":
         robustness,
         calc_omissions.load_quarterly_index(DATA_DIR),
         calc_omissions.load_annual_counts(DATA_DIR),
+    )
+    findings.update(
+        omission_rule_numbers(
+            validate_data.load_quick_resumption(DATA_DIR),
+            len(pull_crsp.load_dsedist_undated(DATA_DIR)),
+        )
     )
     write_report_numbers(
         clean_dividends.load_dividend_events(DATA_DIR),

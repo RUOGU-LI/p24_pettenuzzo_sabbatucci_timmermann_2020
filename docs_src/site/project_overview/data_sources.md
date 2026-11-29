@@ -3,6 +3,7 @@
 | Dataset | Source | Frequency | Description |
 |---------|--------|-----------|-------------|
 | `crsp_dsedist` | CRSP via WRDS | Event | Ordinary dividend distributions with declaration dates |
+| `crsp_dsedist_undated` | CRSP via WRDS | Event | Ordinary dividend distributions without a declaration date (used only to see that a dividend was paid) |
 | `crsp_dsenames` | CRSP via WRDS | Date ranges | Share code and exchange code history |
 | `crsp_dsedelist` | CRSP via WRDS | Event | Delistings |
 | `crsp_dsi` | CRSP via WRDS | Daily | Value-weighted index returns with and without dividends |

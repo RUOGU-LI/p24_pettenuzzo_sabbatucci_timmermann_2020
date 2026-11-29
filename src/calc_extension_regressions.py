@@ -37,19 +37,25 @@ Success criteria, fixed before running anything (see README, Extension)
 If a criterion fails we report it as failed. A clean "omissions do not add
 information once mu is known" is a finding, not a problem to tune away.
 
-The criteria were not changed after any run. The omission rule was: its late
-window was widened from 45 to 100 days after a first run on the full CRSP
-sample, because validation showed firms that had only moved their board
-meetings (see settings.py and the README). The out-of-sample test freezes the
-regression coefficients and the state-space parameters, but the rule itself
-was chosen with the whole sample in view.
+The criteria were not changed after any run. The omission rule was, twice:
+its late window was widened from 45 to 100 days after a first run on the full
+CRSP sample, because validation showed firms that had only moved their board
+meetings; and it was then corrected for missing and misdated declaration
+dates and for unspecified frequencies, because validation showed inferred
+suspensions followed soon after by a regular dividend (see settings.py and
+the README). The out-of-sample test freezes the regression coefficients and
+the state-space parameters, but the rule itself was chosen with the whole
+sample in view.
 
 Robustness of the out-of-sample result (added after the first run)
 --------------------------------------------------------------------
-Two checks were added after the results were in, to say how much weight
-criterion 3 can bear. They do not change any criterion. First, a Clark-West
-test of equal predictive accuracy for nested models, each specification
-against the baseline, with Newey-West standard errors. Second, the RMSE ratio
+Two checks were added after the results were in, to say how much weight the
+out-of-sample comparison can bear. They do not change any criterion. First, a
+Clark-West test of equal predictive accuracy for nested models, with
+Newey-West standard errors. It applies only to the specifications that add
+regressors to the baseline. The mu_ext specification replaces the persistent
+component instead, so it is not nested in the baseline and gets no Clark-West
+statistic, only the RMSE comparisons. Second, the RMSE ratio
 without the forecasts made in ROBUSTNESS_EXCLUDED_YEARS (2020), whose
 quarters are far outside anything earlier in the sample.
 """
@@ -259,8 +265,17 @@ def clark_west(error_small, error_big, forecast_small, forecast_big, lags=None):
     return tstat, float(1.0 - stats.norm.cdf(tstat))
 
 
+def is_nested_in_baseline(spec):
+    """True if spec keeps the baseline's persistent component and adds regressors."""
+    return SPECS[spec]["state"] == SPECS["baseline"]["state"]
+
+
 def out_of_sample_robustness(forecasts, excluded_years=ROBUSTNESS_EXCLUDED_YEARS):
-    """Clark-West test and the RMSE ratio without excluded years, per spec."""
+    """Clark-West test and the RMSE ratio without excluded years, per spec.
+
+    The Clark-West statistic is left missing for a specification that is not
+    nested in the baseline (mu_ext), because the test assumes nesting.
+    """
     rows = []
     for depvar, by_dep in forecasts.groupby("depvar", sort=False):
         base = by_dep[by_dep["spec"] == "baseline"].set_index("date")
@@ -268,8 +283,10 @@ def out_of_sample_robustness(forecasts, excluded_years=ROBUSTNESS_EXCLUDED_YEARS
             if spec == "baseline":
                 continue
             g = g.set_index("date").loc[base.index]
-            tstat, pvalue = clark_west(
-                base["error"], g["error"], base["forecast"], g["forecast"]
+            tstat, pvalue = (
+                clark_west(base["error"], g["error"], base["forecast"], g["forecast"])
+                if is_nested_in_baseline(spec)
+                else (np.nan, np.nan)
             )
             keep = ~base.index.year.isin(excluded_years)
             ratio = np.sqrt((g["error"][keep] ** 2).mean()) / np.sqrt(

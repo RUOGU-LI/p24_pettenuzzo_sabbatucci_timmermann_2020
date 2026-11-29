@@ -120,6 +120,7 @@ def script_task(script, file_dep, targets, doc):
 
 RAW_CRSP = data(
     "crsp_dsedist.parquet",
+    "crsp_dsedist_undated.parquet",
     "crsp_dsenames.parquet",
     "crsp_dsedelist.parquet",
     "crsp_dsi.parquet",
@@ -128,6 +129,7 @@ RAW_FRED = data("fred_macro.parquet")
 EVENTS = data(
     "clean_dividend_events.parquet",
     "clean_dividend_declarations.parquet",
+    "clean_dividend_ex_dates.parquet",
     "dividend_filter_counts.parquet",
 )
 MACRO = data("clean_macro_quarterly.parquet")
@@ -162,6 +164,7 @@ VALIDATION = data(
     "validation_checks.parquet",
     "validation_annual_reconciliation.parquet",
     "validation_annual_coverage.parquet",
+    "validation_quick_resumption.parquet",
 )
 VALIDATION_FIGURE = output("figure_validation.png")
 FIGURES = output(
@@ -345,7 +348,9 @@ def task_validate():
         "validate_data.py",
         [
             SRC / "paper_values.py",
+            SRC / "calc_omissions.py",
             Path("./data_manual/suspension_hand_check.csv"),
+            *RAW_CRSP,
             *EVENTS,
             *GROWTH,
             *OMISSIONS,
@@ -372,6 +377,7 @@ def task_tables():
         [
             SRC / "paper_values.py",
             Path("./data_manual/suspension_hand_check.csv"),
+            *data("crsp_dsedist_undated.parquet"),
             *EVENTS,
             *GROWTH,
             *STATES,
@@ -436,6 +442,7 @@ def task_compile_latex_docs():
         "targets": ["./reports/replication_report.pdf"],
         "file_dep": [
             "./reports/replication_report.tex",
+            "./reports/bibliography.bib",
             *TABLES,
             *VALIDATION_FIGURE,
             *[f for f in FIGURES if f.suffix == ".png"],

@@ -19,13 +19,22 @@ Newey-West standard errors with three lags.
 
 ## Omissions
 
-A regular dividend from an established payer creates an expectation of an
-announcement one year later. If the firm declares no regular dividend from
-45 days before to 100 days after the expected date, and it is still a listed
-common stock, an omission is recorded on the day that window closes.
+A recurring dividend from an established payer creates an expectation of an
+announcement one year later. The expectation is met if a regular dividend is
+declared, or goes ex, from 45 days before to 100 days after the expected
+date. If neither happens and the firm is still a listed common stock, an
+omission is recorded on the day that window closes.
+
+The ex-date route and the rule that dividends of unspecified frequency create
+no expectation were added after validation: CRSP leaves some declaration
+dates empty and records others wrongly, and counting declarations alone
+turned many of those gaps into suspensions that were followed by a dividend a
+few weeks later.
 
 ## Caveats
 
 - The robust filter is a simplified stand-in for the paper's model with jumps
   and stochastic volatility.
 - Omissions are inferred, not observed, and are detected with a lag.
+- The update ends in 2024, the last month of CRSP's legacy tables; later data
+  need CRSP's new (CIZ) format and a check that it matches the old one.

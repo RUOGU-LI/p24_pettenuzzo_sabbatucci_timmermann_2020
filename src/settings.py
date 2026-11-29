@@ -210,6 +210,13 @@ DISTCD_FREQUENCY = {
 }
 ## Frequencies that do not create an expectation of a payment one year later.
 IRREGULAR_FREQUENCY_DIGITS = (7, 9)
+## Frequencies that say nothing about recurrence (0 unknown, 1 unspecified).
+## A dividend coded this way still counts as paid, so it can meet an
+## expectation, but it does not create one. Added after the first run on CRSP
+## data: the largest inferred omission in the sample was the anniversary of
+## Kroger's 1988 recapitalization payment ($40 a share, codes 1212 and 1214),
+## which on its own made 1990Q1 the worst quarter for omitted dollars.
+UNSPECIFIED_FREQUENCY_DIGITS = (0, 1)
 
 ## ---- Persistent component (Section II of the paper) ---------------------
 ## Robust filter (bottom panel of Figure 3). Both ingredients are fixed here
@@ -245,9 +252,22 @@ SIGNIFICANCE_T = 1.96
 ## ---- Extension: omissions and initiations -------------------------------
 ## An announcement at date s by an established payer creates an expectation
 ## of an announcement at E = s + 365 days. Any regular dividend declared from
-## E - OMISSION_GRACE_DAYS to E + OMISSION_LATE_DAYS meets it. If none arrives
-## and the firm is still listed, we record an omission on the detection date
+## E - OMISSION_GRACE_DAYS to E + OMISSION_LATE_DAYS meets it, and so does
+## one whose ex-date falls in that window. If none arrives and the firm is
+## still listed, we record an omission on the detection date
 ## E + OMISSION_LATE_DAYS.
+##
+## The ex-date route was added after the first run on CRSP data. CRSP records
+## some dividends without a declaration date and dates others wrongly (AT&T's
+## December 2016 dividend is dated 22 October; JPMorgan's May 2014 dividend
+## 26 March). Counting declarations only, about a fifth of inferred
+## suspension starts were followed by a regular dividend within 100 days of
+## being detected, and most of those of 1997 and 1998
+## (validation_quick_resumption.parquet has the counts). Dividends without a
+## declaration date are pulled separately (crsp_dsedist_undated) and used
+## only for this purpose. The success criteria of the extension were not
+## looked at when making this change; their outcome under each version of the
+## rule is in the README.
 OMISSION_GRACE_DAYS = 45
 ## Added after the first run on CRSP data. With a symmetric 45-day window,
 ## firms that only moved their declaration date by two or three months were
@@ -285,8 +305,9 @@ TOL_COVERAGE_MIN_SHARE = 0.90  # share of trading days with a growth rate, each 
 TOL_FIGURE3_RANGE = (-0.05, 0.20)  # robust persistent component, all dates
 TOL_SUSPENSION_COUNT_REL = 0.50  # inferred vs hand-collected suspension counts
 ## Changed AFTER seeing the results on CRSP data. With the tolerance above,
-## 2020 passed (178 inferred vs 198 hand-collected) but 2008 and 2009 did not
-## (155 vs 78, 176 vs 76). The hand-collected list of Pettenuzzo, Sabbatucci and
+## 2020 passed (178 inferred vs 198 hand-collected, rule of that run) but 2008
+## and 2009 did not (155 vs 78, 176 vs 76). The corrected rule gives about the
+## same picture (README, Extension). The hand-collected list of Pettenuzzo, Sabbatucci and
 ## Timmermann (2023) is built from announcements; our rule counts dividends that
 ## were not paid. A hand check of six small banks our rule flags in 2009
 ## (data_manual/suspension_hand_check.csv) found that all six stopped paying
@@ -295,6 +316,12 @@ TOL_SUSPENSION_COUNT_REL = 0.50  # inferred vs hand-collected suspension counts
 ## instead of a loosened tolerance. 2020 keeps the original tolerance.
 SUSPENSION_YEARS_WITHIN_TOL = (2020,)
 SUSPENSION_YEARS_AT_LEAST = (2008, 2009)
+## Added AFTER the first run on CRSP data, together with the ex-date route
+## above, and fixed before the corrected rule was run on CRSP data. A real
+## suspension is rarely followed by a regular dividend within a quarter of
+## its detection; a declaration that CRSP lost or misdated is. At most this
+## share of inferred suspension starts may be followed by one.
+TOL_QUICK_RESUMPTION_MAX = 0.10
 
 
 ## File paths
