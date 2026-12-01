@@ -109,6 +109,42 @@ def test_special_dividend_is_not_regular():
     assert not declarations.loc[0, "has_regular"]
 
 
+def test_unspecified_frequency_is_regular_but_not_recurring():
+    """Code 1212 (frequency unspecified) counts as paid but is not expected to recur."""
+    raw = pd.DataFrame([_distribution(distcd=1212)])
+    events, _, _ = clean_dividends.clean_dividend_events(raw, pd.DataFrame([_names()]))
+    assert events.loc[0, "has_regular"]
+    assert not events.loc[0, "has_recurring"]
+    assert events.loc[0, "dollar_div_recurring"] == 0.0
+
+
+def test_ex_dates_include_dividends_without_a_declaration_date():
+    """Undated dividends appear in the ex-date table; specials are not regular."""
+    dated = pd.DataFrame(
+        [
+            {**_distribution(), "exdt": pd.Timestamp("2014-05-28")},
+            {**_distribution(distcd=1272), "exdt": pd.Timestamp("2014-06-30")},
+        ]
+    )
+    undated = pd.DataFrame(
+        {
+            "permno": [1],
+            "distcd": [1232],
+            "divamt": [0.5],
+            "exdt": [pd.Timestamp("2014-08-28")],
+            "rcrddt": [pd.Timestamp("2014-08-30")],
+            "paydt": [pd.Timestamp("2014-09-15")],
+        }
+    )
+    ex_dates = clean_dividends.dividend_ex_dates(dated, undated)
+    assert ex_dates["exdt"].dt.strftime("%Y-%m-%d").tolist() == [
+        "2014-05-28",
+        "2014-06-30",
+        "2014-08-28",
+    ]
+    assert ex_dates["has_regular"].tolist() == [True, False, True]
+
+
 def test_nullable_dtypes_from_wrds_are_made_plain():
     """wrds returns Int64/Float64/string columns; they must become numpy dtypes.
 

@@ -14,17 +14,19 @@ What we do instead
 We infer an omission from the absence of an expected announcement, using
 CRSP only, for the whole sample:
 
-1. Expectation. A regular dividend announced on date s by an established
-   payer creates an expectation of an announcement on s + 365 days. "Regular"
-   excludes special and non-recurring dividends. "Established" means the
+1. Expectation. A recurring dividend announced on date s by an established
+   payer creates an expectation of an announcement on s + 365 days.
+   "Recurring" excludes special and non-recurring dividends and those whose
+   frequency CRSP leaves unknown or unspecified. "Established" means the
    announcement on s was itself matched to one a year earlier.
 2. Fulfilment. The expectation is met if the firm declares a regular
    dividend from OMISSION_GRACE_DAYS before to OMISSION_LATE_DAYS after the
-   expected date. The window is longer on the late side so that a firm that
-   only moved its board meeting by a month or two is not flagged. Every
-   declaration in CRSP counts here, including those the growth series drops
-   for lack of a valid price; otherwise a data gap would look like an
-   omission.
+   expected date, or if a regular dividend goes ex in that window. The window
+   is longer on the late side so that a firm that only moved its board
+   meeting by a month or two is not flagged. Every dividend in CRSP counts
+   here, including those the growth series drops for lack of a valid price
+   and those CRSP records without a declaration date; otherwise a data gap
+   would look like an omission.
 3. Omission. If it is not met, and the firm is still a listed common stock
    when the window closes, we record an omission. It becomes known on the
    detection date (expected date + OMISSION_LATE_DAYS), which is the date a
@@ -44,8 +46,19 @@ least that long.
 
 Known limits (see the report): the omission is only detected when the window
 closes; a firm that moves its declaration date by more than the window
-is flagged by mistake; delistings and share-class changes are handled through
-the CRSP name history only.
+is flagged by mistake; a dividend declared before the window opens but going
+ex inside it meets the expectation, so a firm with a long gap between
+declaration and ex-date that then stops paying is detected a quarter late;
+delistings and share-class changes are handled through the CRSP name history
+only.
+
+Two parts of the rule were added after the first run on CRSP data (see
+settings.py): the ex-date route, because CRSP loses or misdates some
+declaration dates, and the exclusion of unspecified frequencies from the
+expectations, because of one recapitalization payment. quick_resumptions()
+measures how often an inferred suspension is followed by a regular dividend
+within a quarter of its detection, the symptom of both problems; the
+validation step reports it under the old and the current rule.
 
 The measure catches suspensions, not every missed payment. The late side of
 the window (OMISSION_LATE_DAYS = 100) is longer than a quarter (91 days), and
@@ -58,10 +71,10 @@ Neither case produces an omission.
 An unmet expectation is also dropped when the firm is no longer a listed
 common stock on the detection date. That is right for mergers, but it also
 drops firms delisted for performance (CRSP codes 5xx) after missing a payment
-while still listed. On CRSP data there are 253 such expectations since 1973.
-Keeping them adds 93 suspending firms in total (4,757 to 4,850), at most 8 in
-any year (1990); 2008 goes from 155 to 160, 2009 from 176 to 179, and 2020 is
-unchanged. The dollar omission share stays 0.9999 correlated with this
+while still listed. On CRSP data there are 193 such expectations since 1973.
+Keeping them adds 86 suspending firms in total (3,959 to 4,045), at most 7 in
+any year (1990); 2008 goes from 144 to 149, 2009 from 174 to 177, and 2020
+from 174 to 175. The dollar omission share stays 0.9997 correlated with this
 version. Mergers stay excluded: the largest 2008-09 cases are healthy targets
 that skipped a last dividend before the deal closed.
 """
@@ -114,6 +127,27 @@ def in_universe_on(permnos, dates, dsenames):
     return result
 
 
+def paid_dates(declarations, ex_dates=None):
+    """Dates on which a firm is seen paying a regular dividend.
+
+    The declaration dates, and, when ex_dates is given, the ex-dates as well.
+    Returns a frame with the columns permno and date, sorted by date.
+    """
+    frames = [
+        declarations.loc[declarations["has_regular"], ["permno", "dclrdt"]].rename(
+            columns={"dclrdt": "date"}
+        )
+    ]
+    if ex_dates is not None:
+        frames.append(
+            ex_dates.loc[ex_dates["has_regular"], ["permno", "exdt"]].rename(
+                columns={"exdt": "date"}
+            )
+        )
+    dates = pd.concat(frames, ignore_index=True).drop_duplicates()
+    return dates.sort_values("date").reset_index(drop=True)
+
+
 def build_expectations(
     matched,
     declarations,
@@ -122,20 +156,31 @@ def build_expectations(
     grace_days=OMISSION_GRACE_DAYS,
     late_days=OMISSION_LATE_DAYS,
     require_established=OMISSION_REQUIRE_ESTABLISHED,
+    ex_dates=None,
+    recurring_only=True,
 ):
-    """Create one expected announcement per regular dividend and resolve it.
+    """Create one expected announcement per recurring dividend and resolve it.
 
     matched is the cleaned announcement table with prior-year matches;
-    declarations is every ordinary declaration in CRSP (used for fulfilment).
+    declarations is every ordinary declaration in CRSP and ex_dates every
+    ordinary ex-date, dated or not (both used for fulfilment). Without
+    ex_dates only declarations count. recurring_only=False lets dividends of
+    unknown or unspecified frequency create expectations too, which is the
+    rule before it was corrected (kept to measure what the correction did).
 
     Returns one row per expectation whose window closed on or before
     data_end and whose firm was still in the universe at that point, with
     the columns permno, source_dclrdt, expected_date, dollars_prior, comnam,
-    detection_date, fulfilled_by (date of the declaration that met the
-    expectation, missing if none did) and fulfilled.
+    detection_date, fulfilled_by (date of the declaration or ex-date that met
+    the expectation, missing if none did) and fulfilled.
     """
-    regular = matched[matched["has_regular"]]
-    source = regular[regular["matched"]] if require_established else regular
+    flag, dollars = (
+        ("has_recurring", "dollar_div_recurring")
+        if recurring_only
+        else ("has_regular", "dollar_div_regular")
+    )
+    eligible = matched[matched[flag]]
+    source = eligible[eligible["matched"]] if require_established else eligible
     grace = pd.Timedelta(days=grace_days)
     late = pd.Timedelta(days=late_days)
     exp = pd.DataFrame(
@@ -145,7 +190,7 @@ def build_expectations(
             "expected_date": (
                 source["dclrdt"] + pd.Timedelta(days=DAYS_IN_YEAR)
             ).to_numpy(),
-            "dollars_prior": source["dollar_div_regular"].to_numpy(),
+            "dollars_prior": source[dollars].to_numpy(),
             "comnam": source["comnam"].to_numpy(),
         }
     )
@@ -153,10 +198,9 @@ def build_expectations(
     exp["window_start"] = exp["expected_date"] - grace
     exp = exp[exp["detection_date"] <= pd.Timestamp(data_end)]
 
-    declared = declarations[declarations["has_regular"]]
-    later = declared[["permno", "dclrdt"]].rename(columns={"dclrdt": "fulfilled_by"})
-    # First regular declaration on or after the window opens; the expectation
-    # is met if it falls before the window closes.
+    later = paid_dates(declarations, ex_dates).rename(columns={"date": "fulfilled_by"})
+    # First regular dividend (declared or going ex) on or after the window
+    # opens; the expectation is met if it falls before the window closes.
     exp = pd.merge_asof(
         exp.sort_values("window_start"),
         later.sort_values("fulfilled_by"),
@@ -189,18 +233,37 @@ def infer_initiations(
     dsenames,
     data_start=PULL_START_DATE,
     lookback_days=INITIATION_LOOKBACK_DAYS,
+    ex_dates=None,
 ):
-    """Return regular dividends announced after a long spell without any."""
-    all_dates = declarations.sort_values(["permno", "dclrdt"])
-    previous_map = all_dates.assign(
-        previous=all_dates.groupby("permno")["dclrdt"].shift(1)
-    ).set_index(["permno", "dclrdt"])["previous"]
+    """Return regular dividends announced after a long spell without any.
+
+    Any earlier dividend counts, declared or (when ex_dates is given) going
+    ex, so a firm whose earlier dividends lack a declaration date in CRSP is
+    not mistaken for an initiator.
+    """
+    frames = [declarations[["permno", "dclrdt"]].rename(columns={"dclrdt": "date"})]
+    if ex_dates is not None:
+        frames.append(ex_dates[["permno", "exdt"]].rename(columns={"exdt": "date"}))
+    all_dates = (
+        pd.concat(frames, ignore_index=True)
+        .drop_duplicates()
+        .rename(columns={"date": "previous"})
+        .sort_values("previous")
+    )
     df = matched.sort_values(["permno", "dclrdt"]).copy()
-    previous = pd.Series(
-        previous_map.reindex(
-            pd.MultiIndex.from_frame(df[["permno", "dclrdt"]])
-        ).to_numpy(),
-        index=df.index,
+    # Latest dividend strictly before this announcement.
+    previous = (
+        pd.merge_asof(
+            df[["permno", "dclrdt"]].reset_index().sort_values("dclrdt"),
+            all_dates,
+            left_on="dclrdt",
+            right_on="previous",
+            by="permno",
+            direction="backward",
+            allow_exact_matches=False,
+        )
+        .set_index("index")["previous"]
+        .reindex(df.index)
     )
     lookback = pd.Timedelta(days=lookback_days)
     no_recent_dividend = previous.isna() | (df["dclrdt"] - previous > lookback)
@@ -217,6 +280,28 @@ def infer_initiations(
     out = df.loc[keep, cols].copy()
     out["is_resumption"] = previous[keep].notna().to_numpy()
     return out.reset_index(drop=True)
+
+
+def quick_resumptions(omissions, declarations, ex_dates=None, days=OMISSION_LATE_DAYS):
+    """True for each omission followed by a regular dividend within `days`.
+
+    Counted from the detection date, with declarations and (when given)
+    ex-dates. A firm that really suspended rarely pays again within a quarter
+    of the suspension being detected; one whose declaration CRSP lost or
+    misdated does. Returns a boolean Series aligned with omissions.
+    """
+    dates = paid_dates(declarations, ex_dates).rename(columns={"date": "next_paid"})
+    left = omissions[["permno", "detection_date"]].reset_index()
+    nxt = pd.merge_asof(
+        left.sort_values("detection_date"),
+        dates,
+        left_on="detection_date",
+        right_on="next_paid",
+        by="permno",
+        direction="forward",
+    ).set_index("index")["next_paid"]
+    gap = (nxt - omissions["detection_date"]).dt.days
+    return gap.reindex(omissions.index).le(days).fillna(False).astype(bool)
 
 
 def quarterly_index(expectations, omissions, initiations, matched):
@@ -304,11 +389,14 @@ def load_annual_counts(data_dir=DATA_DIR):
 if __name__ == "__main__":
     matched = calc_dividend_growth.load_matched_events(DATA_DIR)
     declarations = clean_dividends.load_declarations(DATA_DIR)
+    ex_dates = clean_dividends.load_ex_dates(DATA_DIR)
     dsenames = pull_crsp.load_dsenames(DATA_DIR)
 
-    expectations = build_expectations(matched, declarations, dsenames)
+    expectations = build_expectations(
+        matched, declarations, dsenames, ex_dates=ex_dates
+    )
     omissions = infer_omissions(expectations)
-    initiations = infer_initiations(matched, declarations, dsenames)
+    initiations = infer_initiations(matched, declarations, dsenames, ex_dates=ex_dates)
     index = quarterly_index(expectations, omissions, initiations, matched)
     annual = annual_suspension_counts(omissions)
 

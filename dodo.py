@@ -1,6 +1,22 @@
 """Run or update the project. This file uses the `doit` Python package. It works
-like a Makefile, but is Python-based
+like a Makefile, but is Python-based.
 
+The pipeline, in order:
+
+    pull -> tidy -> dividend growth -> persistent component -> regressions
+                          |                    |
+                          v                    v
+                      omissions -> growth incl. omissions -> extension regressions
+                                                                   |
+    validation, figures, tables  <---------------------------------+
+                          |
+                          v
+            notebook, LaTeX report, ChartBook site, tests
+
+Every task lists the files it reads (`file_dep`) and writes (`targets`).
+doit reruns a task only when one of its dependencies changed. Changing a
+constant in `src/settings.py` (for example END_DATE) reruns everything,
+because every task depends on that file.
 """
 
 #######################################
@@ -15,7 +31,9 @@ import shutil
 from os import environ
 from pathlib import Path
 
-from settings import config
+from doit.tools import config_changed
+
+from settings import END_DATE, PULL_START_DATE, config, use_synthetic_data
 
 DOIT_CONFIG = {"backend": "sqlite3", "dep_file": "./.doit-db.sqlite"}
 
@@ -25,10 +43,10 @@ DATA_DIR = config("DATA_DIR")
 MANUAL_DATA_DIR = config("MANUAL_DATA_DIR")
 OUTPUT_DIR = config("OUTPUT_DIR")
 OS_TYPE = config("OS_TYPE")
-USER = config("USER")
 
 ## Helpers for handling Jupyter Notebook tasks
 environ["PYDEVD_DISABLE_FILE_VALIDATION"] = "1"
+
 
 # fmt: off
 ## Helper functions for automatic execution of Jupyter notebooks
@@ -74,6 +92,108 @@ def copy_file(origin_path, destination_path, mkdir=True):
 ## Begin rest of PyDoit tasks here
 ##################################
 
+SRC = Path("./src")
+SETTINGS = SRC / "settings.py"
+
+
+def data(*names):
+    """Paths in DATA_DIR."""
+    return [DATA_DIR / name for name in names]
+
+
+def output(*names):
+    """Paths in OUTPUT_DIR."""
+    return [OUTPUT_DIR / name for name in names]
+
+
+def script_task(script, file_dep, targets, doc):
+    """A task that runs one script in src/ and declares what it reads and writes."""
+    return {
+        "doc": doc,
+        "actions": [f"python ./src/{script}"],
+        "file_dep": [SETTINGS, SRC / script, *file_dep],
+        "targets": targets,
+        "clean": True,
+        "verbosity": 2,
+    }
+
+
+RAW_CRSP = data(
+    "crsp_dsedist.parquet",
+    "crsp_dsedist_undated.parquet",
+    "crsp_dsenames.parquet",
+    "crsp_dsedelist.parquet",
+    "crsp_dsi.parquet",
+)
+RAW_FRED = data("fred_macro.parquet")
+EVENTS = data(
+    "clean_dividend_events.parquet",
+    "clean_dividend_declarations.parquet",
+    "clean_dividend_ex_dates.parquet",
+    "dividend_filter_counts.parquet",
+)
+MACRO = data("clean_macro_quarterly.parquet")
+GROWTH = data(
+    "matched_dividend_events.parquet",
+    "daily_dividend_growth_calendar.parquet",
+    "daily_dividend_growth.parquet",
+    "crsp_topdown_daily.parquet",
+)
+STATES = data("persistent_component.parquet", "persistent_component_params.parquet")
+REGRESSIONS = data("regression_results.parquet")
+OMISSIONS = data(
+    "dividend_expectations.parquet",
+    "omission_events.parquet",
+    "initiation_events.parquet",
+    "extensive_margin_index_quarterly.parquet",
+    "suspension_counts_annual.parquet",
+)
+EXTENSIVE = data(
+    "daily_dividend_growth_extensive.parquet",
+    "persistent_component_extensive.parquet",
+    "persistent_component_extensive_params.parquet",
+)
+EXT_REGRESSIONS = data(
+    "extension_regression_results.parquet",
+    "extension_oos_results.parquet",
+    "extension_scorecard.parquet",
+    "extension_oos_forecasts.parquet",
+    "extension_oos_robustness.parquet",
+)
+VALIDATION = data(
+    "validation_checks.parquet",
+    "validation_annual_reconciliation.parquet",
+    "validation_annual_coverage.parquet",
+    "validation_quick_resumption.parquet",
+)
+VALIDATION_FIGURE = output("figure_validation.png")
+FIGURES = output(
+    "figure1_announcements_2014q2.png",
+    "figure2_bottom_up_vs_top_down.png",
+    "figure3_persistent_component.png",
+    "figure_update_persistent_component.png",
+    "figure_omission_index.png",
+    "figure_suspension_counts.png",
+    "figure_mu_with_omissions.png",
+    "chart_daily_dividend_growth.html",
+    "chart_persistent_component.html",
+    "chart_omission_index.html",
+)
+TABLES = output(
+    "table_filter_counts.tex",
+    "table_state_space_params.tex",
+    "table2_panel_a.tex",
+    "table4_panel_a.tex",
+    "table_validation.tex",
+    "table_extension_regressions.tex",
+    "table_extension_oos.tex",
+    "table_extension_oos_robustness.tex",
+    "table_extension_scorecard.tex",
+    "table_suspension_counts.tex",
+    "table_suspension_hand_check.tex",
+    "report_numbers.tex",
+)
+
 
 def task_config():
     """Create empty directories for data and output if they don't exist"""
@@ -86,88 +206,197 @@ def task_config():
 
 
 def task_pull():
-    """Pull data from external sources"""
+    """Pull raw data from WRDS and FRED (or simulate it if USE_SYNTHETIC_DATA=1)
+
+    Pulls do not depend on settings.py as a whole: they rerun only when the
+    pull script, the sample dates or the data source change. Changing any other
+    constant in settings.py reruns the analysis without downloading again.
+    """
+    pull_config = config_changed(
+        {
+            "PULL_START_DATE": str(PULL_START_DATE),
+            "END_DATE": str(END_DATE),
+            "USE_SYNTHETIC_DATA": use_synthetic_data(),
+        }
+    )
+    simulator = [SRC / "synthetic_data.py"] if use_synthetic_data() else []
+    for name, script, targets, doc in [
+        (
+            "crsp",
+            "pull_crsp.py",
+            RAW_CRSP + data("data_source.txt"),
+            "CRSP distributions, names, delistings and the daily index",
+        ),
+        (
+            "fred",
+            "pull_fred.py",
+            RAW_FRED,
+            "GDP, consumption and price indexes from FRED",
+        ),
+    ]:
+        yield {
+            "name": name,
+            "doc": doc,
+            "actions": [f"python ./src/{script}"],
+            "file_dep": [SRC / script, *simulator],
+            "uptodate": [pull_config],
+            "targets": targets,
+            "task_dep": ["config"],
+            "clean": [],  # do not delete downloaded data with `doit clean`
+            "verbosity": 2,
+        }
+
+
+def task_tidy():
+    """Turn the raw pulls into tidy tables. No analysis happens here."""
     yield {
-        "name": "fred",
-        "doc": "Pull data from FRED",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_fred.py",
-        ],
-        "targets": [DATA_DIR / "fred.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_fred.py"],
-        "clean": [],
+        "name": "dividends",
+        **script_task(
+            "clean_dividends.py",
+            [SRC / "pull_crsp.py", *RAW_CRSP],
+            EVENTS,
+            "One row per firm and declaration date",
+        ),
     }
     yield {
-        "name": "crsp_stock",
-        "doc": "Pull CRSP stock data from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_stock.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_monthly_stock.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_stock.py"],
-        "clean": [],
-    }
-    yield {
-        "name": "crsp_compustat",
-        "doc": "Pull CRSP Compustat data from WRDS",
-        "actions": [
-            "python ./src/settings.py",
-            "python ./src/pull_CRSP_Compustat.py",
-        ],
-        "targets": [DATA_DIR / "CRSP_Compustat.parquet"],
-        "file_dep": ["./src/settings.py", "./src/pull_CRSP_Compustat.py"],
-        "clean": [],
+        "name": "macro",
+        **script_task(
+            "clean_macro.py",
+            [SRC / "pull_fred.py", *RAW_FRED],
+            MACRO,
+            "Quarterly real GDP and real consumption",
+        ),
     }
 
 
-def task_summary_stats():
-    """Generate summary statistics tables"""
-    file_dep = ["./src/example_table.py"]
-    file_output = [
-        "example_table.tex",
-        "pandas_to_latex_simple_table1.tex",
-    ]
-    targets = [OUTPUT_DIR / file for file in file_output]
+def task_dividend_growth():
+    """Year-over-year matching, daily bottom-up growth and the top-down benchmark"""
+    return script_task(
+        "calc_dividend_growth.py",
+        [SRC / "clean_dividends.py", *EVENTS, *RAW_CRSP],
+        GROWTH,
+        task_dividend_growth.__doc__,
+    )
 
-    return {
-        "actions": [
-            "python ./src/example_table.py",
-            "python ./src/pandas_to_latex_demo.py",
+
+def task_persistent_component():
+    """Estimate the state-space models and extract the persistent component"""
+    return script_task(
+        "calc_persistent_component.py",
+        [SRC / "calc_dividend_growth.py", *GROWTH],
+        STATES,
+        task_persistent_component.__doc__,
+    )
+
+
+def task_regressions():
+    """Table II Panel A and Table IV Panel A"""
+    return script_task(
+        "calc_predictive_regressions.py",
+        [SRC / "calc_persistent_component.py", *STATES, *GROWTH, *MACRO],
+        REGRESSIONS,
+        task_regressions.__doc__,
+    )
+
+
+def task_omissions():
+    """Extension: infer omissions and initiations from CRSP"""
+    return script_task(
+        "calc_omissions.py",
+        [SRC / "calc_dividend_growth.py", *GROWTH, *EVENTS, *RAW_CRSP],
+        OMISSIONS,
+        task_omissions.__doc__,
+    )
+
+
+def task_extensive_growth():
+    """Extension: growth and persistent component including omitted dividends"""
+    return script_task(
+        "calc_extensive_growth.py",
+        [
+            SRC / "calc_omissions.py",
+            SRC / "calc_persistent_component.py",
+            *GROWTH,
+            *OMISSIONS,
         ],
-        "targets": targets,
-        "file_dep": file_dep,
-        "clean": True,
-    }
+        EXTENSIVE,
+        task_extensive_growth.__doc__,
+    )
 
 
-def task_example_plot():
-    """Example plots"""
-    file_dep = [Path("./src") / file for file in ["example_plot.py", "pull_fred.py"]]
-    file_output = ["example_plot.png"]
-    targets = [OUTPUT_DIR / file for file in file_output]
-
-    return {
-        "actions": [
-            "python ./src/example_plot.py",
+def task_extension_regressions():
+    """Extension: do omissions add predictive power? In and out of sample"""
+    return script_task(
+        "calc_extension_regressions.py",
+        [
+            SRC / "calc_predictive_regressions.py",
+            SRC / "calc_extensive_growth.py",
+            *STATES,
+            *EXTENSIVE,
+            *OMISSIONS,
+            *GROWTH,
+            *MACRO,
         ],
-        "targets": targets,
-        "file_dep": file_dep,
-        "clean": True,
-    }
+        EXT_REGRESSIONS,
+        task_extension_regressions.__doc__,
+    )
+
+
+def task_validate():
+    """Check the data against independent sources and the published papers"""
+    return script_task(
+        "validate_data.py",
+        [
+            SRC / "paper_values.py",
+            SRC / "calc_omissions.py",
+            Path("./data_manual/suspension_hand_check.csv"),
+            *RAW_CRSP,
+            *EVENTS,
+            *GROWTH,
+            *OMISSIONS,
+        ],
+        VALIDATION + VALIDATION_FIGURE,
+        task_validate.__doc__,
+    )
+
+
+def task_figures():
+    """Draw the figures of the report and the interactive charts of the site"""
+    return script_task(
+        "plot_figures.py",
+        [SRC / "paper_values.py", *GROWTH, *STATES, *EXTENSIVE, *OMISSIONS],
+        FIGURES,
+        task_figures.__doc__,
+    )
+
+
+def task_tables():
+    """Write every LaTeX table and every number quoted in the report"""
+    return script_task(
+        "make_report_tables.py",
+        [
+            SRC / "paper_values.py",
+            Path("./data_manual/suspension_hand_check.csv"),
+            *data("crsp_dsedist_undated.parquet"),
+            *EVENTS,
+            *GROWTH,
+            *STATES,
+            *REGRESSIONS,
+            *OMISSIONS,
+            *EXTENSIVE,
+            *EXT_REGRESSIONS,
+            *VALIDATION,
+        ],
+        TABLES,
+        task_tables.__doc__,
+    )
 
 
 notebook_tasks = {
-    "01_example_notebook_interactive.ipynb.py": {
-        "path": "./src/01_example_notebook_interactive.ipynb.py",
-        "file_dep": [],
+    "01_tour_of_the_data.ipynb.py": {
+        "path": "./src/01_tour_of_the_data.ipynb.py",
+        "file_dep": [*EVENTS, *GROWTH, *STATES, *REGRESSIONS, *OMISSIONS, *EXTENSIVE],
         "targets": [],
-    },
-    "02_example_with_dependencies.ipynb.py": {
-        "path": "./src/02_example_with_dependencies.ipynb.py",
-        "file_dep": ["./src/pull_fred.py"],
-        "targets": [OUTPUT_DIR / "GDP_graph.png"],
     },
 }
 
@@ -177,19 +406,17 @@ def task_run_notebooks():
     """Preps the notebooks for presentation format.
     Execute notebooks if the script version of it has been changed.
     """
-    for notebook in notebook_tasks.keys():
+    for notebook in notebook_tasks:
         pyfile_path = Path(notebook_tasks[notebook]["path"])
         notebook_path = pyfile_path.with_suffix("")  # strips .py, leaves .ipynb
-        notebook_name = notebook_path.stem  # e.g. "01_example_notebook_interactive"
+        notebook_name = notebook_path.stem  # e.g. "01_tour_of_the_data"
         yield {
             "name": notebook,
             "actions": [
-                """python -c "import sys; from datetime import datetime; print(f'Start """ + notebook + """: {datetime.now()}', file=sys.stderr)" """,
                 f"jupytext --to notebook --output {notebook_path} {pyfile_path}",
                 jupyter_execute_notebook(notebook_path),
                 jupyter_to_html(notebook_path),
                 mv(notebook_path, OUTPUT_DIR),
-                """python -c "import sys; from datetime import datetime; print(f'End """ + notebook + """: {datetime.now()}', file=sys.stderr)" """,
             ],
             "file_dep": [
                 pyfile_path,
@@ -197,99 +424,60 @@ def task_run_notebooks():
             ],
             "targets": [
                 OUTPUT_DIR / f"{notebook_name}.html",
+                OUTPUT_DIR / f"{notebook_name}.ipynb",
                 *notebook_tasks[notebook]["targets"],
             ],
             "clean": True,
         }
 # fmt: on
 
-###############################################################
-## Task below is for LaTeX compilation
-###############################################################
-
 
 def task_compile_latex_docs():
-    """Compile the LaTeX documents to PDFs"""
-    file_dep = [
-        "./reports/report_example.tex",
-        "./reports/my_article_header.sty",
-        "./reports/slides_example.tex",
-        "./reports/my_beamer_header.sty",
-        "./reports/my_common_header.sty",
-        "./reports/report_simple_example.tex",
-        "./reports/slides_simple_example.tex",
-        # Generated inputs. The reports typeset a placeholder for a missing one
-        # instead of failing, so list them here to have doit build them first.
-        OUTPUT_DIR / "example_plot.png",
-        OUTPUT_DIR / "example_table.tex",
-        OUTPUT_DIR / "pandas_to_latex_simple_table1.tex",
-    ]
-    targets = [
-        "./reports/report_example.pdf",
-        "./reports/slides_example.pdf",
-        "./reports/report_simple_example.pdf",
-        "./reports/slides_simple_example.pdf",
-    ]
-
+    """Compile the LaTeX report to PDF"""
     return {
         "actions": [
-            # My custom LaTeX templates
-            "latexmk -xelatex -halt-on-error -cd ./reports/report_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_example.tex",  # Clean
-            "latexmk -xelatex -halt-on-error -cd ./reports/slides_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_example.tex",  # Clean
-            # Simple templates based on small adjustments to Overleaf templates
-            "latexmk -xelatex -halt-on-error -cd ./reports/report_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/report_simple_example.tex",  # Clean
-            "latexmk -xelatex -halt-on-error -cd ./reports/slides_simple_example.tex",  # Compile
-            "latexmk -xelatex -halt-on-error -c -cd ./reports/slides_simple_example.tex",  # Clean
+            "latexmk -xelatex -halt-on-error -cd ./reports/replication_report.tex",
+            "latexmk -xelatex -halt-on-error -c -cd ./reports/replication_report.tex",
         ],
-        "targets": targets,
-        "file_dep": file_dep,
+        "targets": ["./reports/replication_report.pdf"],
+        "file_dep": [
+            "./reports/replication_report.tex",
+            "./reports/bibliography.bib",
+            *TABLES,
+            *VALIDATION_FIGURE,
+            *[f for f in FIGURES if f.suffix == ".png"],
+        ],
         "clean": True,
     }
 
-sphinx_targets = [
-    "./docs/index.html",
-]
-
 
 def task_build_chartbook_site():
-    """Compile Sphinx Docs"""
+    """Build the ChartBook site into ./docs"""
     notebook_scripts = [
-        Path(notebook_tasks[notebook]["path"])
-        for notebook in notebook_tasks.keys()
+        Path(notebook_tasks[notebook]["path"]) for notebook in notebook_tasks
     ]
-    file_dep = [
-        "./README.md",
-        "./chartbook.toml",
-        *notebook_scripts,
-    ]
-
     return {
-        "actions": [
-            "chartbook docs build -f",
-        ],  # Use docs as build destination
-        "targets": sphinx_targets,
-        "file_dep": file_dep,
-        "task_dep": [
-            "run_notebooks",
+        "actions": ["chartbook docs build -f"],
+        "targets": ["./docs/index.html"],
+        "file_dep": [
+            "./README.md",
+            "./chartbook.toml",
+            *notebook_scripts,
+            *[f for f in FIGURES if f.suffix == ".html"],
         ],
+        "task_dep": ["run_notebooks"],
         "clean": True,
     }
 
 
 def task_run_pytest():
-    """Run pytest and save results to OUTPUT_DIR"""
-    src_py_files = list(Path("./src").glob("*.py"))
+    """Run the unit, replication and validation tests"""
     test_output = OUTPUT_DIR / "pytest_results.xml"
 
     def run_pytest():
         import subprocess
 
-        result = subprocess.run(
-            ["pytest", f"--junitxml={test_output}"],
-        )
+        result = subprocess.run(["pytest", f"--junitxml={test_output}"], check=False)
         if result.returncode != 0:
             # Remove the XML so doit won't consider the target up-to-date
             Path(test_output).unlink(missing_ok=True)
@@ -298,7 +486,7 @@ def task_run_pytest():
     return {
         "actions": [run_pytest],
         "targets": [test_output],
-        "file_dep": src_py_files,
+        "file_dep": [*SRC.glob("*.py"), *VALIDATION, *REGRESSIONS, *STATES],
         "clean": True,
         "verbosity": 2,
     }

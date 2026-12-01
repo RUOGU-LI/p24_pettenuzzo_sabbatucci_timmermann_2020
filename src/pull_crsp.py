@@ -1,18 +1,23 @@
 """Pull the CRSP tables the project needs from WRDS.
 
-Four raw files are written to DATA_DIR. They keep CRSP's own column names and
+Five raw files are written to DATA_DIR. They keep CRSP's own column names and
 units so that anyone who knows CRSP can read them:
 
-- crsp_dsedist.parquet   ordinary dividend distributions (crsp.dsedist) with
-                         the price and shares outstanding on the last trading
-                         day on or before the declaration date (crsp.dsf);
-                         one row per distribution
-- crsp_dsenames.parquet  share code, exchange code and name history
-- crsp_dsedelist.parquet delisting dates and codes
-- crsp_dsi.parquet       daily value-weighted index returns with and without
-                         dividends
+- crsp_dsedist.parquet          ordinary dividend distributions (crsp.dsedist)
+                                with the price and shares outstanding on the
+                                last trading day on or before the declaration
+                                date (crsp.dsf); one row per distribution
+- crsp_dsedist_undated.parquet  ordinary distributions that CRSP records
+                                without a declaration date. The paper's measure
+                                cannot use them; the extension uses their
+                                ex-dates to tell a dividend that was paid from
+                                one that was omitted.
+- crsp_dsenames.parquet         share code, exchange code and name history
+- crsp_dsedelist.parquet        delisting dates and codes
+- crsp_dsi.parquet              daily value-weighted index returns with and
+                                without dividends
 
-When USE_SYNTHETIC_DATA=1 the same four files are simulated instead (see
+When USE_SYNTHETIC_DATA=1 the same five files are simulated instead (see
 synthetic_data.py), so the rest of the pipeline can run without WRDS.
 
 The legacy (SIZ) CRSP tables used here end in December 2024. Extending the
@@ -40,6 +45,7 @@ SOURCE_MARKER_FILE = "data_source.txt"
 
 RAW_FILES = {
     "dsedist": "crsp_dsedist.parquet",
+    "dsedist_undated": "crsp_dsedist_undated.parquet",
     "dsenames": "crsp_dsenames.parquet",
     "dsedelist": "crsp_dsedelist.parquet",
     "dsi": "crsp_dsi.parquet",
@@ -99,6 +105,21 @@ def distributions_query(start_date=PULL_START_DATE, end_date=END_DATE):
     """
 
 
+def undated_distributions_query(start_date=PULL_START_DATE, end_date=END_DATE):
+    """SQL for ordinary distributions that have no declaration date.
+
+    Selected by ex-date instead. The growth series cannot use them (it is
+    dated by declaration), but they show that a dividend was paid.
+    """
+    return f"""
+        SELECT permno, distcd, divamt, exdt, rcrddt, paydt
+        FROM crsp.dsedist
+        WHERE distcd BETWEEN {int(ORDINARY_DISTCD_MIN)} AND {int(ORDINARY_DISTCD_MAX)}
+          AND dclrdt IS NULL
+          AND exdt BETWEEN '{start_date:%Y-%m-%d}' AND '{end_date:%Y-%m-%d}'
+    """
+
+
 def announcement_prices_query(start_date=PULL_START_DATE, end_date=END_DATE):
     """SQL for the price and shares on the last trading day up to each declaration.
 
@@ -148,6 +169,14 @@ def pull_dsedist(db, start_date=PULL_START_DATE, end_date=END_DATE):
     return dist.merge(prices, on=["permno", "dclrdt"], how="left")
 
 
+def pull_dsedist_undated(db, start_date=PULL_START_DATE, end_date=END_DATE):
+    """Pull ordinary distributions that CRSP records without a declaration date."""
+    return db.raw_sql(
+        undated_distributions_query(start_date, end_date),
+        date_cols=["exdt", "rcrddt", "paydt"],
+    )
+
+
 def pull_dsenames(db):
     """Pull the full name history (share code and exchange code by date)."""
     query = """
@@ -178,6 +207,13 @@ def load_dsedist(data_dir=DATA_DIR):
     return standardize_dtypes(pd.read_parquet(Path(data_dir) / RAW_FILES["dsedist"]))
 
 
+def load_dsedist_undated(data_dir=DATA_DIR):
+    """Load the ordinary distributions that have no declaration date."""
+    return standardize_dtypes(
+        pd.read_parquet(Path(data_dir) / RAW_FILES["dsedist_undated"])
+    )
+
+
 def load_dsenames(data_dir=DATA_DIR):
     """Load the raw name history."""
     return standardize_dtypes(pd.read_parquet(Path(data_dir) / RAW_FILES["dsenames"]))
@@ -204,7 +240,7 @@ def data_source(data_dir=DATA_DIR):
 
 
 def pull_all():
-    """Yield (name, table) for the four raw tables, from WRDS or the simulator.
+    """Yield (name, table) for the five raw tables, from WRDS or the simulator.
 
     Tables are yielded one at a time so each can be saved as soon as it has
     been downloaded.
@@ -223,6 +259,7 @@ def pull_all():
             "dsedelist": pull_dsedelist,
             "dsi": pull_dsi,
             "dsedist": pull_dsedist,
+            "dsedist_undated": pull_dsedist_undated,
         }
         for key, pull in pulls.items():
             _log(f"Pulling {key} ...")

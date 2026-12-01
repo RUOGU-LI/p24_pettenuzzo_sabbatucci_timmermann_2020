@@ -1,33 +1,390 @@
 [project]
 name = "p24_pettenuzzo_sabbatucci_timmermann_2020"
-description = "FINM Project 24: Replication and extension of Pettenuzzo, Sabbatucci, and Timmermann (2020)."
-maintainer = "Gaoyuan Li"
-contributors = ["Gaoyuan Li"]
+description = "Replication, update and extension of Pettenuzzo, Sabbatucci, and Timmermann (2020), Cash Flow News and Stock Price Dynamics. The extension adds dividend omissions inferred from CRSP."
+maintainer = "Gaoyuan Li, Bowen Gong, Chenqi Wang"
+contributors = ["Gaoyuan Li", "Bowen Gong", "Chenqi Wang"]
 os_compatibility = ["Windows", "Linux", "macOS"]
 requires_chartbook = ">=0.4.0"
 
 [scripts]
 build = "doit"
 
-[notebooks]
+# ---------------------------------------------------------------------------
+# Notebooks
+# ---------------------------------------------------------------------------
+[notebooks.01_tour_of_the_data]
+name = "A tour of the data and the analysis"
+description = "Walks through the cleaned announcements, the daily growth series, the persistent component and the omission extension."
+path = "_output/01_tour_of_the_data.ipynb"
 
+# ---------------------------------------------------------------------------
+# Raw pulls. Vendor names and units are kept.
+# ---------------------------------------------------------------------------
+[dataframes.crsp_dsedist]
+name = "CRSP distribution events (raw)"
+description = "Ordinary dividend distributions with price and shares outstanding near the declaration date."
+sources = ["CRSP"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["Subscription"]
+license = "CRSP via WRDS; not redistributable"
+pull_method = "SQL via the wrds Python package (src/pull_crsp.py)"
+tags = ["raw", "CRSP", "dividends"]
+date_col = "dclrdt"
+path = "./_data/crsp_dsedist.parquet"
+docs = "Rows of crsp.dsedist with distribution codes 1000-1999, joined to crsp.dsf rows of the same security in the seven calendar days ending on the declaration date. One distribution therefore appears on several rows; the cleaning step keeps the latest. Columns: permno, distcd, divamt (dollars per share), dclrdt, exdt, rcrddt, paydt, price_date, prc, shrout (thousands)."
 
-[notebooks.01_example_notebook_interactive]
-name = "Example Notebook Interactive"
-description = "Example notebook for demonstrating how to construct a Chartbook notebook."
-path = "_output/01_example_notebook_interactive.ipynb"
+[dataframes.crsp_dsedist_undated]
+name = "CRSP distributions without a declaration date (raw)"
+description = "Ordinary dividend distributions that CRSP records without a declaration date."
+sources = ["CRSP"]
+providers = ["WRDS"]
+provider_links = ["https://wrds-www.wharton.upenn.edu/"]
+access_types = ["Subscription"]
+license = "CRSP via WRDS; not redistributable"
+pull_method = "SQL via the wrds Python package (src/pull_crsp.py)"
+tags = ["raw", "CRSP", "dividends"]
+date_col = "exdt"
+path = "./_data/crsp_dsedist_undated.parquet"
+docs = "Rows of crsp.dsedist with distribution codes 1000-1999, no declaration date and an ex-date in the sample. Columns: permno, distcd, divamt, exdt, rcrddt, paydt. The paper's measure is dated by declaration and cannot use them; the extension uses their ex-dates to see that a dividend was paid."
 
+[dataframes.crsp_dsenames]
+name = "CRSP name history (raw)"
+description = "Share code and exchange code of each security by date range."
+sources = ["CRSP"]
+providers = ["WRDS"]
+access_types = ["Subscription"]
+pull_method = "SQL via the wrds Python package (src/pull_crsp.py)"
+tags = ["raw", "CRSP"]
+date_col = "namedt"
+path = "./_data/crsp_dsenames.parquet"
+docs = "crsp.dsenames: permno, namedt, nameendt, shrcd, exchcd, siccd, ticker, comnam. Used to keep common stocks (share codes 10, 11) on NYSE, AMEX and NASDAQ, and to tell whether a firm was still listed when an expected dividend failed to arrive."
 
-[notebooks.02_example_with_dependencies]
-name = "Example Notebook with Dependencies"
-description = "Example notebook demonstrating dependencies on data pulls."
-path = "_output/02_example_with_dependencies.ipynb"
+[dataframes.crsp_dsedelist]
+name = "CRSP delisting events (raw)"
+description = "Delisting dates and codes."
+sources = ["CRSP"]
+providers = ["WRDS"]
+access_types = ["Subscription"]
+pull_method = "SQL via the wrds Python package (src/pull_crsp.py)"
+tags = ["raw", "CRSP"]
+date_col = "dlstdt"
+path = "./_data/crsp_dsedelist.parquet"
+docs = "crsp.dsedelist: permno, dlstdt, dlstcd. Kept for reference when inspecting inferred omissions close to a delisting."
 
+[dataframes.crsp_dsi]
+name = "CRSP daily index file (raw)"
+description = "Daily value-weighted index returns with and without dividends."
+sources = ["CRSP"]
+providers = ["WRDS"]
+access_types = ["Subscription"]
+pull_method = "SQL via the wrds Python package (src/pull_crsp.py)"
+tags = ["raw", "CRSP", "index"]
+date_col = "date"
+path = "./_data/crsp_dsi.parquet"
+docs = "crsp.dsi: date, vwretd, vwretx, totval, usdval. The difference vwretd - vwretx gives the top-down dividend yield; the dates also define the trading-day calendar."
 
+[dataframes.fred_macro]
+name = "FRED macro series (raw)"
+description = "Real and nominal GDP, nominal nondurables and services consumption and their price indexes."
+sources = ["FRED", "BEA NIPA Table 2.3.5"]
+providers = ["Federal Reserve Bank of St. Louis"]
+provider_links = ["https://fred.stlouisfed.org/"]
+access_types = ["Public"]
+pull_method = "pandas-datareader (src/pull_fred.py)"
+tags = ["raw", "macro"]
+path = "./_data/fred_macro.parquet"
+docs = "Quarterly series GDPC1, GDP, PCND, PCESV, DNDGRG3Q086SBEA and DSERRG3Q086SBEA, indexed by the first day of the quarter."
 
+# ---------------------------------------------------------------------------
+# Cleaned tables
+# ---------------------------------------------------------------------------
+[dataframes.clean_dividend_events]
+name = "Dividend announcements (clean)"
+description = "One row per firm and declaration date with the dollar dividend announced."
+sources = ["CRSP"]
+providers = ["WRDS"]
+tags = ["clean", "dividends"]
+date_col = "dclrdt"
+path = "./_data/clean_dividend_events.parquet"
+docs = "Built from crsp_dsedist and crsp_dsenames by src/clean_dividends.py. Filters: ordinary dividends with a declaration date, valid price and shares, common stock, NYSE/AMEX/NASDAQ, same-day dividends summed. dollar_div = dividend per share x shares outstanding. dollar_div_regular excludes extra, special and non-recurring dividends; dollar_div_recurring also excludes unknown and unspecified frequencies and is what creates an expectation in the extension."
 
-[dataframes]
+[dataframes.clean_dividend_declarations]
+name = "Every ordinary dividend declaration (clean)"
+description = "One row per firm and declaration date, before the price and listing filters."
+sources = ["CRSP"]
+providers = ["WRDS"]
+tags = ["clean", "dividends", "extension"]
+date_col = "dclrdt"
+path = "./_data/clean_dividend_declarations.parquet"
+docs = "Built from crsp_dsedist by src/clean_dividends.py. Columns: permno, dclrdt, has_regular. The extension uses it to decide whether an expected dividend arrived, so a declaration without a price still counts."
 
+[dataframes.clean_dividend_ex_dates]
+name = "Ex-dates of every ordinary dividend (clean)"
+description = "One row per firm and ex-date, with or without a declaration date."
+sources = ["CRSP"]
+providers = ["WRDS"]
+tags = ["clean", "dividends", "extension"]
+date_col = "exdt"
+path = "./_data/clean_dividend_ex_dates.parquet"
+docs = "Built from crsp_dsedist and crsp_dsedist_undated by src/clean_dividends.py. Columns: permno, exdt, has_regular. A regular dividend that goes ex in the expected window counts as paid, which protects the omission rule against missing or wrong declaration dates."
 
-[charts]
+[dataframes.dividend_filter_counts]
+name = "Rows left after each cleaning filter"
+description = "Sample construction, step by step (Table 1 of the report)."
+sources = ["CRSP"]
+tags = ["clean", "validation"]
+path = "./_data/dividend_filter_counts.parquet"
+docs = "Built by src/clean_dividends.py. Columns: step, rows."
 
+[dataframes.clean_macro_quarterly]
+name = "GDP and consumption (clean)"
+description = "Quarterly GDP and nondurables-plus-services consumption, real and nominal."
+sources = ["FRED"]
+tags = ["clean", "macro"]
+date_col = "date"
+path = "./_data/clean_macro_quarterly.parquet"
+docs = "Built from fred_macro by src/clean_macro.py. Nominal consumption is nondurables plus services in current dollars; real consumption deflates each by its own chain-type price index before adding. Dated at the quarter end."
+
+# ---------------------------------------------------------------------------
+# Derived tables: replication
+# ---------------------------------------------------------------------------
+[dataframes.matched_dividend_events]
+name = "Announcements with prior-year match"
+description = "Each announcement matched to the same firm's announcement one year earlier."
+sources = ["CRSP"]
+tags = ["derived", "dividends"]
+date_col = "dclrdt"
+path = "./_data/matched_dividend_events.parquet"
+docs = "Built from clean_dividend_events by src/calc_dividend_growth.py. The match is the announcement closest to 365 days earlier, within 45 days. Adds prior_dclrdt, prior_dollar_div and matched."
+
+[dataframes.daily_dividend_growth_calendar]
+name = "Daily bottom-up dividend growth, calendar days"
+description = "The same aggregation as the trading-day series, on calendar days (Figure 1 of the paper)."
+sources = ["CRSP"]
+tags = ["derived", "dividends", "daily"]
+date_col = "date"
+path = "./_data/daily_dividend_growth_calendar.parquet"
+docs = "Built from matched_dividend_events by src/calc_dividend_growth.py. Columns as daily_dividend_growth; weekend announcements stay on their own day."
+
+[dataframes.daily_dividend_growth]
+name = "Daily bottom-up dividend growth"
+description = "Dollar-weighted year-over-year dividend growth of the firms announcing each trading day."
+sources = ["CRSP"]
+tags = ["derived", "dividends", "daily"]
+date_col = "date"
+path = "./_data/daily_dividend_growth.parquet"
+docs = "Built from matched_dividend_events and crsp_dsi by src/calc_dividend_growth.py. One row per trading day. gross_growth = dollars / dollars_prior over matched firms (equation (1) of the paper); log_growth is its log, missing on days without matched announcers. Announcements on non-trading days count on the next trading day."
+
+[dataframes.crsp_topdown_daily]
+name = "Top-down daily dividends"
+description = "Dividends implied by the CRSP value-weighted index returns."
+sources = ["CRSP"]
+tags = ["derived", "index"]
+date_col = "date"
+path = "./_data/crsp_topdown_daily.parquet"
+docs = "Built from crsp_dsi by src/calc_dividend_growth.py. div_index = (vwretd - vwretx) x previous ex-dividend index level; div_dollars uses the market value of the index constituents."
+
+[dataframes.persistent_component]
+name = "Persistent component of dividend growth"
+description = "Filtered and smoothed state of the AR(1)-plus-noise model, for the no-jump and robust versions."
+sources = ["CRSP"]
+tags = ["derived", "state-space"]
+date_col = "date"
+path = "./_data/persistent_component.parquet"
+docs = "Built from daily_dividend_growth by src/calc_persistent_component.py. Long table: date, model (nojump or robust), sample (paper = parameters estimated through 2016, update = through 2024), mu_filtered, mu_smoothed. For sample = paper, mu_filtered continues after 2016 with frozen parameters."
+
+[dataframes.persistent_component_params]
+name = "State-space parameter estimates"
+description = "Maximum-likelihood parameters of the no-jump and robust models (Table 2 of the report)."
+sources = ["CRSP"]
+tags = ["derived", "state-space", "results"]
+path = "./_data/persistent_component_params.parquet"
+docs = "Built from daily_dividend_growth by src/calc_persistent_component.py. Columns: model, sample, parameter, value, converged."
+
+[dataframes.regression_results]
+name = "Predictive regression results"
+description = "Coefficients, Newey-West t-statistics and R-squared of Tables II and IV, Panel A."
+sources = ["CRSP", "FRED"]
+tags = ["derived", "results"]
+path = "./_data/regression_results.parquet"
+docs = "Built from persistent_component, crsp_topdown_daily and clean_macro_quarterly by src/calc_predictive_regressions.py. One row per regressor of each regression."
+
+# ---------------------------------------------------------------------------
+# Derived tables: extension
+# ---------------------------------------------------------------------------
+[dataframes.omission_events]
+name = "Inferred dividend omissions"
+description = "Expected dividend announcements that never arrived, inferred from CRSP."
+sources = ["CRSP"]
+tags = ["derived", "extension", "omissions"]
+date_col = "detection_date"
+path = "./_data/omission_events.parquet"
+docs = "Built from matched_dividend_events, clean_dividend_declarations, clean_dividend_ex_dates and crsp_dsenames by src/calc_omissions.py. One row per missed payment: permno, source_dclrdt (last year's announcement), expected_date, detection_date (expected date plus 100 days), dollars_prior, is_spell_start (first missed payment of a suspension). An expectation counts as met if a regular dividend is declared or goes ex from 45 days before to 100 days after the expected date."
+
+[dataframes.dividend_expectations]
+name = "Expected dividend announcements and how they were resolved"
+description = "Every expectation created by a recurring dividend, met or not."
+sources = ["CRSP"]
+tags = ["derived", "extension", "omissions"]
+date_col = "detection_date"
+path = "./_data/dividend_expectations.parquet"
+docs = "Built by src/calc_omissions.py. Columns: permno, source_dclrdt, expected_date, dollars_prior, comnam, detection_date, fulfilled_by (the declaration or ex-date that met it), fulfilled. omission_events are the rows with fulfilled = False."
+
+[dataframes.suspension_counts_annual]
+name = "Suspending firms per year"
+description = "Missed payments and firms starting a suspension, by year of the expected date (Table 6 of the report)."
+sources = ["CRSP"]
+tags = ["derived", "extension", "omissions"]
+path = "./_data/suspension_counts_annual.parquet"
+docs = "Built from omission_events by src/calc_omissions.py. Columns: year, n_missed_payments, n_suspending_firms."
+
+[dataframes.initiation_events]
+name = "Inferred dividend initiations"
+description = "Regular dividends announced after at least 540 days without any dividend."
+sources = ["CRSP"]
+tags = ["derived", "extension"]
+date_col = "dclrdt"
+path = "./_data/initiation_events.parquet"
+docs = "Built by src/calc_omissions.py. is_resumption marks firms that had paid before."
+
+[dataframes.extensive_margin_index_quarterly]
+name = "Omission and initiation index"
+description = "Quarterly share of expected dividends that were omitted, and share of announcements that were initiations."
+sources = ["CRSP"]
+tags = ["derived", "extension", "index"]
+date_col = "date"
+path = "./_data/extensive_margin_index_quarterly.parquet"
+docs = "Built from omission_events and initiation_events by src/calc_omissions.py. Every quantity is dated by when it becomes known, so the value for a quarter uses only information available at its end."
+
+[dataframes.daily_dividend_growth_extensive]
+name = "Daily dividend growth including omissions"
+description = "Daily growth with omitted firms' prior-year dividends added to the denominator."
+sources = ["CRSP"]
+tags = ["derived", "extension", "daily"]
+date_col = "date"
+path = "./_data/daily_dividend_growth_extensive.parquet"
+docs = "Built from daily_dividend_growth and omission_events by src/calc_extensive_growth.py. Long by dating: realtime (omission enters on its detection date) and expost (on its expected date)."
+
+[dataframes.persistent_component_extensive]
+name = "Persistent component including omissions"
+description = "Robust persistent component of dividend growth that counts firms that stopped paying."
+sources = ["CRSP"]
+tags = ["derived", "extension", "state-space"]
+date_col = "date"
+path = "./_data/persistent_component_extensive.parquet"
+docs = "Built from daily_dividend_growth_extensive by src/calc_extensive_growth.py, with the same robust filter as persistent_component."
+
+[dataframes.persistent_component_extensive_params]
+name = "State-space parameters, growth including omissions"
+description = "Robust-filter parameters for the growth rate that counts omitted dividends."
+sources = ["CRSP"]
+tags = ["derived", "extension", "state-space"]
+path = "./_data/persistent_component_extensive_params.parquet"
+docs = "Built by src/calc_extensive_growth.py. Columns: model, sample, parameter, value, converged, dating."
+
+[dataframes.extension_regression_results]
+name = "Extension regression results"
+description = "Do omissions add predictive power beyond the persistent component?"
+sources = ["CRSP", "FRED"]
+tags = ["derived", "extension", "results"]
+path = "./_data/extension_regression_results.parquet"
+docs = "Built by src/calc_extension_regressions.py. One row per regressor, for each sample, dependent variable and specification."
+
+[dataframes.extension_oos_results]
+name = "Out-of-sample forecast accuracy"
+description = "RMSE of each specification and its ratio to the paper's, forecasts from 2017 (Table 9 of the report)."
+sources = ["CRSP", "FRED"]
+tags = ["derived", "extension", "results"]
+path = "./_data/extension_oos_results.parquet"
+docs = "Built from extension_oos_forecasts by src/calc_extension_regressions.py. Columns: depvar, spec, n_forecasts, rmse, rmse_ratio_to_baseline."
+
+[dataframes.extension_oos_forecasts]
+name = "Out-of-sample forecasts"
+description = "Every quarterly forecast from 2017 on, with the outcome and the error."
+sources = ["CRSP", "FRED"]
+tags = ["derived", "extension"]
+date_col = "date"
+path = "./_data/extension_oos_forecasts.parquet"
+docs = "Built by src/calc_extension_regressions.py with all parameters frozen at the end of 2016. Columns: depvar, spec, date, y, forecast, error."
+
+[dataframes.extension_oos_robustness]
+name = "Robustness of the out-of-sample result"
+description = "Clark-West test against the baseline and the RMSE ratio without the 2020 forecasts (Table 10 of the report)."
+sources = ["CRSP", "FRED"]
+tags = ["derived", "extension", "results"]
+path = "./_data/extension_oos_robustness.parquet"
+docs = "Built from extension_oos_forecasts by src/calc_extension_regressions.py. Columns: depvar, spec, clark_west_t, clark_west_p, rmse_ratio_excluding, n_excluded. Added after the first results."
+
+[dataframes.extension_scorecard]
+name = "Extension success criteria"
+description = "The three criteria fixed before the analysis, with their outcome (Table 11 of the report)."
+sources = ["CRSP", "FRED"]
+tags = ["derived", "extension", "results"]
+path = "./_data/extension_scorecard.parquet"
+docs = "Built by src/calc_extension_regressions.py. Columns: criterion, value, threshold, passed."
+
+[dataframes.validation_checks]
+name = "Data validation checks"
+description = "Every validation check with its value, benchmark, tolerance and outcome."
+sources = ["CRSP", "Pettenuzzo, Sabbatucci and Timmermann (2020, 2023)", "Company filings (data_manual)"]
+tags = ["validation"]
+path = "./_data/validation_checks.parquet"
+docs = "Built by src/validate_data.py. Kinds: identity, reconciliation, coverage, paper, extension."
+
+[dataframes.validation_annual_reconciliation]
+name = "Bottom-up against top-down dividends, by year"
+description = "Dollars announced by common stocks against dividends implied by the CRSP index (Figure 5 of the report, top)."
+sources = ["CRSP"]
+tags = ["validation"]
+path = "./_data/validation_annual_reconciliation.parquet"
+docs = "Built from daily_dividend_growth_calendar and crsp_topdown_daily by src/validate_data.py. Columns: year, bottom_up, top_down, ratio, bottom_up_growth, top_down_growth."
+
+[dataframes.validation_annual_coverage]
+name = "Coverage of the daily series, by year"
+description = "Trading days with a growth rate and median announcers per day (Figure 5 of the report, bottom)."
+sources = ["CRSP"]
+tags = ["validation"]
+path = "./_data/validation_annual_coverage.parquet"
+docs = "Built from daily_dividend_growth by src/validate_data.py. Columns: year, trading_days, share_with_growth, median_announcers, median_matched."
+
+[dataframes.validation_quick_resumption]
+name = "Inferred suspensions followed by a dividend soon after"
+description = "Suspension starts, and those followed by a regular dividend within 100 days of detection, by year, before and after the correction for CRSP's declaration dates."
+sources = ["CRSP"]
+tags = ["validation", "extension"]
+path = "./_data/validation_quick_resumption.parquet"
+docs = "Built by src/validate_data.py. Columns: rule, year, starts, quick. A real suspension is rarely followed by a regular dividend within a quarter of being detected; a declaration CRSP lost or misdated is."
+
+# ---------------------------------------------------------------------------
+# Charts
+# ---------------------------------------------------------------------------
+[charts.daily_dividend_growth]
+name = "Daily bottom-up dividend growth"
+description = "Log year-over-year growth of dividends announced each trading day."
+dataframe = "daily_dividend_growth"
+tags = ["dividends", "daily"]
+frequency = "Daily"
+units = "Log growth, year over year"
+path = "./_output/chart_daily_dividend_growth.html"
+docs = "The raw series behind Figure 2 of the paper. It is noisy because the set of announcing firms changes every day; the persistent component chart shows what the filter extracts from it."
+
+[charts.persistent_component]
+name = "Persistent component of dividend growth"
+description = "The paper's measure and the version that includes omitted dividends."
+dataframe = "persistent_component"
+tags = ["state-space", "extension"]
+frequency = "Daily"
+units = "Annual growth rate"
+path = "./_output/chart_persistent_component.html"
+docs = "Smoothed robust persistent component, estimated on the updated sample. The second line adds firms that stopped paying, inferred from CRSP, with real-time dating."
+
+[charts.omission_index]
+name = "Dividend omission index"
+description = "Omitted dividends as a share of expected dividends, quarterly."
+dataframe = "extensive_margin_index_quarterly"
+tags = ["extension", "omissions"]
+frequency = "Quarterly"
+units = "Percent"
+path = "./_output/chart_omission_index.html"
+docs = "Share of expected dividend announcements that did not arrive between 45 days before and 100 days after the expected date, by count and weighted by the prior-year dollar dividend. Dated by when the omission becomes known."
