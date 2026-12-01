@@ -300,7 +300,16 @@ detected 100 days after the dividend was due. A firm that moves its
 declaration date by more than that is flagged by mistake. A dividend counts
 as paid if it is declared or goes ex in the window, which protects against
 missing or wrong declaration dates, but a dividend missing from CRSP
-altogether still looks like an omission.
+altogether still looks like an omission. The ex-date route has a cost: a
+dividend declared before the window opens but going ex inside it also meets
+the expectation, so a firm with a long gap between declaration and ex-date
+that then stops paying is detected a quarter late. On CRSP data 1,096 of the
+352,859 met expectations are met this way. Counting only the ex-dates of
+undated dividends instead raises suspension starts from 3,959 to 4,282, but
+also the share followed by a dividend within 100 days from 4.8% to 10.3%, so
+most of the extra starts are misdated declarations. At most about 70 real
+suspension starts are detected a quarter late. (This check was raised in the
+review of PR #8 and is not part of the pipeline.)
 
 Because that late window is longer than a quarter, one declaration can meet
 two expectations: a quarterly payer that skips a single quarter, or cuts to

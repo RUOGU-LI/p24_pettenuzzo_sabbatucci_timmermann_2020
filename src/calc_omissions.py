@@ -46,8 +46,11 @@ least that long.
 
 Known limits (see the report): the omission is only detected when the window
 closes; a firm that moves its declaration date by more than the window
-is flagged by mistake; delistings and share-class changes are handled through
-the CRSP name history only.
+is flagged by mistake; a dividend declared before the window opens but going
+ex inside it meets the expectation, so a firm with a long gap between
+declaration and ex-date that then stops paying is detected a quarter late;
+delistings and share-class changes are handled through the CRSP name history
+only.
 
 Two parts of the rule were added after the first run on CRSP data (see
 settings.py): the ex-date route, because CRSP loses or misdates some
