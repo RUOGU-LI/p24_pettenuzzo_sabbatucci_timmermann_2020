@@ -5,6 +5,7 @@ maintainer = "Gaoyuan Li, Bowen Gong, Chenqi Wang"
 contributors = ["Gaoyuan Li", "Bowen Gong", "Chenqi Wang"]
 os_compatibility = ["Windows", "Linux", "macOS"]
 requires_chartbook = ">=0.4.0"
+site_url = "https://ruogu-li.github.io/p24_pettenuzzo_sabbatucci_timmermann_2020/"
 
 [scripts]
 build = "doit"
