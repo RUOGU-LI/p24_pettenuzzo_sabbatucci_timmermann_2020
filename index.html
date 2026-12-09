@@ -1,0 +1,1206 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>p24_pettenuzzo_sabbatucci_timmermann_2020 &#8212; p24_pettenuzzo_sabbatucci_timmermann_2020</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=90905a2f556bf617f1a9" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/sphinx-book-theme.css?v=4418a689" />
+    <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=6a604523" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=1e83680c" />
+    <link rel="stylesheet" type="text/css" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=90905a2f556bf617f1a9"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
+
+    <script src="_static/documentation_options.js?v=b9472d72"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="_static/design-tabs.js?v=fcb327ea"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'index';</script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
+    <script src="_static/chartbook-freshness.js?v=8268199e"></script>
+    <link rel="icon" href="_static/favicon.ico"/>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Project Overview" href="project_overview.html" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+     
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search this book..."
+         aria-label="Search this book..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    
+    <div class="navbar-header-items__end">
+      
+        <div class="navbar-item navbar-persistent--container">
+          
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+        </div>
+      
+      
+    </div>
+    
+  </div>
+  
+  
+    <div class="navbar-persistent--mobile">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button>
+    </div>
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+        
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+
+  
+    
+  
+
+<a class="navbar-brand logo" href="#">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/logo.png" class="logo__image only-light" alt="p24_pettenuzzo_sabbatucci_timmermann_2020 - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="p24_pettenuzzo_sabbatucci_timmermann_2020 - Home"/>
+  
+  
+</a></div>
+        <div class="sidebar-primary-item">
+
+<button class="btn search-button-field search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+ <i class="fa-solid fa-magnifying-glass"></i>
+ <span class="search-button__default-text">Search</span>
+ <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd class="kbd-shortcut__modifier">K</kbd></span>
+</button></div>
+        <div class="sidebar-primary-item"><nav class="bd-links bd-docs-nav" aria-label="Main">
+    <div class="bd-toc-item navbar-nav active">
+        
+        <ul class="nav bd-sidenav bd-sidenav__home-link">
+            <li class="toctree-l1 current active">
+                <a class="reference internal" href="#">
+                    p24_pettenuzzo_sabbatucci_timmermann_2020
+                </a>
+            </li>
+        </ul>
+        <p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="project_overview.html">Project Overview</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/goals.html">Goals</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/data_sources.html">Data Sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="project_overview/methodology.html">Methodology</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/01_tour_of_the_data.html">A tour of the data and the analysis</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_declarations.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_declarations</span></code> - Every ordinary dividend declaration (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_events</span></code> - Dividend announcements (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_ex_dates.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_ex_dates</span></code> - Ex-dates of every ordinary dividend (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_macro_quarterly.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_macro_quarterly</span></code> - GDP and consumption (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedelist.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedelist</span></code> - CRSP delisting events (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedist.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedist</span></code> - CRSP distribution events (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedist_undated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedist_undated</span></code> - CRSP distributions without a declaration date (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsenames.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsenames</span></code> - CRSP name history (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsi.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsi</span></code> - CRSP daily index file (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_topdown_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_topdown_daily</span></code> - Top-down daily dividends</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth</span></code> - Daily bottom-up dividend growth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth_calendar.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth_calendar</span></code> - Daily bottom-up dividend growth, calendar days</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth_extensive.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth_extensive</span></code> - Daily dividend growth including omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/dividend_expectations.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:dividend_expectations</span></code> - Expected dividend announcements and how they were resolved</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/dividend_filter_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:dividend_filter_counts</span></code> - Rows left after each cleaning filter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_forecasts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_forecasts</span></code> - Out-of-sample forecasts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_results</span></code> - Out-of-sample forecast accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_robustness.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_robustness</span></code> - Robustness of the out-of-sample result</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_regression_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_regression_results</span></code> - Extension regression results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_scorecard.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_scorecard</span></code> - Extension success criteria</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extensive_margin_index_quarterly.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extensive_margin_index_quarterly</span></code> - Omission and initiation index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/fred_macro.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:fred_macro</span></code> - FRED macro series (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/initiation_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:initiation_events</span></code> - Inferred dividend initiations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/matched_dividend_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:matched_dividend_events</span></code> - Announcements with prior-year match</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/omission_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:omission_events</span></code> - Inferred dividend omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component</span></code> - Persistent component of dividend growth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_extensive.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_extensive</span></code> - Persistent component including omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_extensive_params.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_extensive_params</span></code> - State-space parameters, growth including omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_params.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_params</span></code> - State-space parameter estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/regression_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:regression_results</span></code> - Predictive regression results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/suspension_counts_annual.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:suspension_counts_annual</span></code> - Suspending firms per year</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_annual_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_annual_coverage</span></code> - Coverage of the daily series, by year</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_annual_reconciliation.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_annual_reconciliation</span></code> - Bottom-up against top-down dividends, by year</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_checks.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_checks</span></code> - Data validation checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_quick_resumption.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_quick_resumption</span></code> - Inferred suspensions followed by a dividend soon after</a></li>
+</ul>
+
+    </div>
+</nav></div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__categories">
+  <h3>
+    <a href="cb/charts/index/category.html">Categories</a>
+  </h3>
+  <ul>
+     
+    <li>
+      <a href="cb/charts/index/category/daily.html">Daily (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/dividends.html">Dividends (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/extension.html">Extension (2)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/omissions.html">Omissions (1)</a>
+    </li>
+      
+    <li>
+      <a href="cb/charts/index/category/state-space.html">State-Space (1)</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+        <div class="sidebar-primary-item">
+<div class="ablog-sidebar-item ablog__tagcloud">
+  <link
+    rel="stylesheet"
+    href="_static/ablog/tagcloud.css"
+    type="text/css"
+  />
+  <h3><a href="cb/charts/index/tag.html">Tags</a></h3>
+  <ul class="ablog-cloud">
+     
+    <li class="ablog-cloud ablog-cloud-3">
+      <a href="cb/charts/index/tag/crsp.html">CRSP</a>
+    </li>
+     
+  </ul>
+</div>
+</div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+
+<div class="sbt-scroll-pixel-helper"></div>
+
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item"><button class="sidebar-toggle primary-toggle btn btn-sm" title="Toggle primary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+  <span class="fa-solid fa-bars"></span>
+</button></div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+
+<div class="article-header-buttons">
+
+
+
+
+
+<div class="dropdown dropdown-download-buttons">
+  <button class="btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Download this page">
+    <i class="fas fa-download"></i>
+  </button>
+  <ul class="dropdown-menu">
+      
+      
+      
+      <li><a href="_sources/index.md" target="_blank"
+   class="btn btn-sm btn-download-source-button dropdown-item"
+   title="Download source file"
+   data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file"></i>
+  </span>
+<span class="btn__text-container">.md</span>
+</a>
+</li>
+      
+      
+      
+      
+      <li>
+<button onclick="window.print()"
+  class="btn btn-sm btn-download-pdf-button dropdown-item"
+  title="Print to PDF"
+  data-bs-placement="left" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-file-pdf"></i>
+  </span>
+<span class="btn__text-container">.pdf</span>
+</button>
+</li>
+      
+  </ul>
+</div>
+
+
+
+
+<button onclick="toggleFullScreen()"
+  class="btn btn-sm btn-fullscreen-button pst-navbar-icon"
+  title="Fullscreen mode"
+  data-bs-placement="bottom" data-bs-toggle="tooltip"
+>
+  
+
+<span class="btn__icon-container">
+  <i class="fas fa-expand"></i>
+  </span>
+
+</button>
+
+
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div>
+
+
+<button class="btn btn-sm pst-navbar-icon search-button search-button__button pst-js-only" title="Search" aria-label="Search" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="fa-solid fa-magnifying-glass fa-lg"></i>
+</button>
+<button class="sidebar-toggle secondary-toggle btn btn-sm pst-navbar-icon" title="Toggle secondary sidebar" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <span class="fa-solid fa-list"></span>
+</button>
+</div></div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="jb-print-docs-body" class="onlyprint">
+    <h1>p24_pettenuzzo_sabbatucci_timmermann_2020</h1>
+    <!-- Table of contents -->
+    <div id="print-main-content">
+        <div id="jb-print-toc">
+            
+            <div>
+                <h2> Contents </h2>
+            </div>
+            <nav aria-label="Page">
+                <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-paper-does">What the paper does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-this-repository-does">What this repository does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results-at-a-glance">Results at a glance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#running-without-wrds">Running without WRDS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-commands">Useful commands</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-pipeline-is-organised">How the pipeline is organised</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration">Configuration</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#design-choices-you-should-know-about">Design choices you should know about</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extension">Extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests">Tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-the-site">Publishing the site</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-and-licensing">Data and licensing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#project-template">Project template</a></li>
+</ul>
+            </nav>
+        </div>
+    </div>
+</div>
+
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                   <section class="tex2jax_ignore mathjax_ignore" id="p24-pettenuzzo-sabbatucci-timmermann-2020">
+<h1>p24_pettenuzzo_sabbatucci_timmermann_2020<a class="headerlink" href="#p24-pettenuzzo-sabbatucci-timmermann-2020" title="Link to this heading">#</a></h1>
+<p class="cb-freshness">Code updated <time class="cb-relative-time" datetime="2026-12-01T17:41:56+00:00" title="2026-12-01 17:41 UTC">2026-12-01</time></p><p>Last updated: 2026-12-09 14:17:56 UTC</p>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Project Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="project_overview.html">Project Overview</a></li>
+</ul>
+</div>
+<section id="table-of-contents">
+<h2>Table of Contents<a class="headerlink" href="#table-of-contents" title="Link to this heading">#</a></h2>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Notebooks 📖</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/notebooks/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/01_tour_of_the_data.html">A tour of the data and the analysis</a></li>
+</ul>
+</div>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Charts 📈</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/charts.html">Chart List</a></li>
+</ul>
+</div>
+<ul class="postlist-style-none postlist simple">
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020.persistent_component.html">Chart: Persistent component of dividend growth</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020.omission_index.html">Chart: Dividend omission index</a></p></li>
+<li class="ablog-post"><p class="ablog-post-title"><a class="reference internal" href="cb/charts/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020.daily_dividend_growth.html">Chart: Daily bottom-up dividend growth</a></p></li>
+</ul>
+<div class="toctree-wrapper compound">
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Pipeline Dataframes 📊</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_declarations.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_declarations</span></code> - Every ordinary dividend declaration (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_events</span></code> - Dividend announcements (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_ex_dates.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_ex_dates</span></code> - Ex-dates of every ordinary dividend (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_macro_quarterly.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_macro_quarterly</span></code> - GDP and consumption (clean)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedelist.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedelist</span></code> - CRSP delisting events (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedist.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedist</span></code> - CRSP distribution events (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedist_undated.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedist_undated</span></code> - CRSP distributions without a declaration date (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsenames.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsenames</span></code> - CRSP name history (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsi.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsi</span></code> - CRSP daily index file (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_topdown_daily.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_topdown_daily</span></code> - Top-down daily dividends</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth</span></code> - Daily bottom-up dividend growth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth_calendar.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth_calendar</span></code> - Daily bottom-up dividend growth, calendar days</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth_extensive.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth_extensive</span></code> - Daily dividend growth including omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/dividend_expectations.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:dividend_expectations</span></code> - Expected dividend announcements and how they were resolved</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/dividend_filter_counts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:dividend_filter_counts</span></code> - Rows left after each cleaning filter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_forecasts.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_forecasts</span></code> - Out-of-sample forecasts</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_results</span></code> - Out-of-sample forecast accuracy</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_robustness.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_robustness</span></code> - Robustness of the out-of-sample result</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_regression_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_regression_results</span></code> - Extension regression results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_scorecard.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_scorecard</span></code> - Extension success criteria</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extensive_margin_index_quarterly.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extensive_margin_index_quarterly</span></code> - Omission and initiation index</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/fred_macro.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:fred_macro</span></code> - FRED macro series (raw)</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/initiation_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:initiation_events</span></code> - Inferred dividend initiations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/matched_dividend_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:matched_dividend_events</span></code> - Announcements with prior-year match</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/omission_events.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:omission_events</span></code> - Inferred dividend omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component</span></code> - Persistent component of dividend growth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_extensive.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_extensive</span></code> - Persistent component including omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_extensive_params.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_extensive_params</span></code> - State-space parameters, growth including omissions</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_params.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_params</span></code> - State-space parameter estimates</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/regression_results.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:regression_results</span></code> - Predictive regression results</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/suspension_counts_annual.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:suspension_counts_annual</span></code> - Suspending firms per year</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_annual_coverage.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_annual_coverage</span></code> - Coverage of the daily series, by year</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_annual_reconciliation.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_annual_reconciliation</span></code> - Bottom-up against top-down dividends, by year</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_checks.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_checks</span></code> - Data validation checks</a></li>
+<li class="toctree-l1"><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_quick_resumption.html">Dataframe: <code class="docutils literal notranslate"><span class="pre">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_quick_resumption</span></code> - Inferred suspensions followed by a dividend soon after</a></li>
+</ul>
+</div>
+</section>
+<section id="pipeline-specs">
+<h2>Pipeline Specs<a class="headerlink" href="#pipeline-specs" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Pipeline Name</p></th>
+<th class="head"><p>p24_pettenuzzo_sabbatucci_timmermann_2020</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pipeline ID</p></td>
+<td><p><a class="reference internal" href="#"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020</span></a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Maintainer</p></td>
+<td><p>Gaoyuan Li, Bowen Gong, Chenqi Wang</p></td>
+</tr>
+<tr class="row-even"><td><p>Contributors</p></td>
+<td><p>Gaoyuan Li, Bowen Gong, Chenqi Wang</p></td>
+</tr>
+<tr class="row-odd"><td><p>Repository</p></td>
+<td><p><a class="github reference external" href="https://github.com/RUOGU-LI/p24_pettenuzzo_sabbatucci_timmermann_2020">RUOGU-LI/p24_pettenuzzo_sabbatucci_timmermann_2020</a></p></td>
+</tr>
+<tr class="row-even"><td><p>Pipeline Web Page</p></td>
+<td><p><a href="file:///Users/michael/p24_clean_check/docs/index.html">Pipeline Web Page</a></p></td>
+</tr>
+<tr class="row-odd"><td><p>Date of Last Code Update</p></td>
+<td><p>2026-12-01 17:41:56 UTC</p></td>
+</tr>
+<tr class="row-even"><td><p>OS Compatibility</p></td>
+<td><p>Windows, Linux, macOS</p></td>
+</tr>
+<tr class="row-odd"><td><p>Linked Dataframes</p></td>
+<td><p><a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_declarations.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_declarations</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_events.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_events</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_dividend_ex_dates.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_dividend_ex_dates</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/clean_macro_quarterly.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:clean_macro_quarterly</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedelist.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedelist</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedist.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedist</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsedist_undated.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsedist_undated</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsenames.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsenames</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_dsi.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_dsi</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/crsp_topdown_daily.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:crsp_topdown_daily</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth_calendar.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth_calendar</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/daily_dividend_growth_extensive.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:daily_dividend_growth_extensive</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/dividend_expectations.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:dividend_expectations</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/dividend_filter_counts.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:dividend_filter_counts</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_forecasts.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_forecasts</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_results.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_results</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_oos_robustness.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_oos_robustness</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_regression_results.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_regression_results</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extension_scorecard.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extension_scorecard</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/extensive_margin_index_quarterly.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:extensive_margin_index_quarterly</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/fred_macro.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:fred_macro</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/initiation_events.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:initiation_events</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/matched_dividend_events.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:matched_dividend_events</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/omission_events.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:omission_events</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_extensive.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_extensive</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_extensive_params.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_extensive_params</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/persistent_component_params.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:persistent_component_params</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/regression_results.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:regression_results</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/suspension_counts_annual.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:suspension_counts_annual</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_annual_coverage.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_annual_coverage</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_annual_reconciliation.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_annual_reconciliation</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_checks.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_checks</span></a><br>  <a class="reference internal" href="cb/dataframes/ruogu-li--p24_pettenuzzo_sabbatucci_timmermann_2020/validation_quick_resumption.html"><span class="std std-doc">ruogu-li/p24_pettenuzzo_sabbatucci_timmermann_2020:validation_quick_resumption</span></a><br></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Build Commands:</strong></p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">doit</span>
+</pre></div>
+</div>
+<p>Replication, update and extension of</p>
+<blockquote>
+<div><p>Pettenuzzo, Davide, Riccardo Sabbatucci, and Allan Timmermann. “Cash Flow
+News and Stock Price Dynamics.” <em>The Journal of Finance</em> 75, no. 4 (2020):
+2221–2270. <a class="reference external" href="https://doi.org/10.1111/jofi.12901">https://doi.org/10.1111/jofi.12901</a></p>
+</div></blockquote>
+<p>FINM 32800 final project (Autumn 2026), project 24.
+Group: Gaoyuan Li, Bowen Gong, Chenqi Wang.</p>
+</section>
+<section id="what-the-paper-does">
+<h2>What the paper does<a class="headerlink" href="#what-the-paper-does" title="Link to this heading">#</a></h2>
+<p>On any day, between zero and more than a hundred firms announce dividends.
+The paper compares each announced dividend with the same firm’s dividend one
+year earlier, adds up across the firms announcing that day, and obtains a
+daily “bottom-up” measure of aggregate dividend growth. A state-space model
+splits it into a persistent component and noise. The persistent component
+predicts future dividend, GDP and consumption growth.</p>
+</section>
+<section id="what-this-repository-does">
+<h2>What this repository does<a class="headerlink" href="#what-this-repository-does" title="Link to this heading">#</a></h2>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>Output</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Replication</p></td>
+<td><p>Figures 1, 2 and 3; Table II Panel A; Table IV Panel A (1973–2016)</p></td>
+</tr>
+<tr class="row-odd"><td><p>Update</p></td>
+<td><p>The same exhibits through December 2024</p></td>
+</tr>
+<tr class="row-even"><td><p>Data validation</p></td>
+<td><p>Identities, a reconciliation against the CRSP index, coverage through time, checkpoints from the paper</p></td>
+</tr>
+<tr class="row-odd"><td><p>Extension</p></td>
+<td><p>Dividend omissions and initiations inferred from CRSP, 1973–2024</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>One command, <code class="docutils literal notranslate"><span class="pre">doit</span></code>, pulls the data, builds every table and figure, compiles
+the report (<code class="docutils literal notranslate"><span class="pre">reports/replication_report.pdf</span></code>), builds the ChartBook site
+(<code class="docutils literal notranslate"><span class="pre">docs/</span></code>) and runs the tests.</p>
+</section>
+<section id="results-at-a-glance">
+<h2>Results at a glance<a class="headerlink" href="#results-at-a-glance" title="Link to this heading">#</a></h2>
+<p>On CRSP data (numbers from the last full run; the report prints them from the
+pipeline):</p>
+<ul class="simple">
+<li><p><strong>Replication.</strong> Our 399,069 declarations for 1964–2016 are within 0.8% of
+the paper’s 402,115, the Figure 1 checkpoints are reproduced, and every
+observation count matches (169, 40, 171). The persistent component predicts
+dividend growth (t = 3.27 quarterly, 3.26 annual) and nominal GDP and
+consumption growth (t from 2.83 to 5.69), with the paper’s signs and
+significance. Coefficient sizes differ, because our filter is simpler, so
+this is a replication of sign and significance, not of magnitude.</p></li>
+<li><p><strong>Did the result hold up after publication?</strong> For dividend growth, yes:
+through 2024, t = 3.81 quarterly and 3.02 annual. For GDP and consumption it
+holds for nominal growth (t from 3.11 to 4.49) and, as before 2016, not for
+real growth (|t| ≤ 0.24). The macro link runs through inflation.</p></li>
+<li><p><strong>Extension.</strong> Omissions inferred from CRSP add no predictive power: none of
+the three pre-set criteria is met. Earlier versions of our rule seemed to
+help, but validation showed that many of their omissions were CRSP records
+with a missing or wrong declaration date. Once those were handled, the
+signal went away (see Extension below).</p></li>
+</ul>
+</section>
+<section id="quick-start">
+<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
+<p>You need:</p>
+<ul class="simple">
+<li><p>a WRDS account with access to CRSP,</p></li>
+<li><p><a class="reference external" href="https://github.com/conda-forge/miniforge">conda</a> (or mamba),</p></li>
+<li><p>a LaTeX distribution with <code class="docutils literal notranslate"><span class="pre">latexmk</span></code>, XeLaTeX and BibTeX on your path; MacTeX
+and TeX Live include all three
+(<a class="reference external" href="https://tug.org/mactex/mactex-download.html">Mac</a>,
+<a class="reference external" href="https://tug.org/texlive/windows.html#install">Windows</a>).</p></li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 1. Create and activate the environment</span>
+conda<span class="w"> </span>env<span class="w"> </span>create<span class="w"> </span>-f<span class="w"> </span>environment.yml
+conda<span class="w"> </span>activate<span class="w"> </span>p24_pettenuzzo_sabbatucci_timmermann_2020
+
+<span class="c1"># 2. Tell the project who you are on WRDS</span>
+cp<span class="w"> </span>.env.example<span class="w"> </span>.env
+<span class="c1">#    then edit .env and set WRDS_USERNAME</span>
+
+<span class="c1"># 3. Tell ChartBook this folder is yours to build (once per clone)</span>
+chartbook<span class="w"> </span>trust
+
+<span class="c1"># 4. Run everything</span>
+doit
+</pre></div>
+</div>
+<p>The first WRDS connection asks for your password and offers to save it in
+<code class="docutils literal notranslate"><span class="pre">~/.pgpass</span></code>. The CRSP pull takes a few minutes; later runs reuse the files in
+<code class="docutils literal notranslate"><span class="pre">_data/</span></code>.</p>
+<p>If you prefer pip to conda: <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">-r</span> <span class="pre">requirements.txt</span></code> in a Python
+3.12 environment.</p>
+<section id="running-without-wrds">
+<h3>Running without WRDS<a class="headerlink" href="#running-without-wrds" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">USE_SYNTHETIC_DATA</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>doit
+</pre></div>
+</div>
+<p>This runs the whole pipeline on simulated data that has the same tables and
+columns as the real pulls. It is how the tests run in GitHub Actions. The
+report then says “SYNTHETIC DATA” on its first page: nothing produced this way
+is a replication result.</p>
+</section>
+<section id="useful-commands">
+<h3>Useful commands<a class="headerlink" href="#useful-commands" title="Link to this heading">#</a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>doit<span class="w"> </span>list<span class="w">              </span><span class="c1"># show all tasks</span>
+doit<span class="w"> </span>regressions<span class="w">       </span><span class="c1"># run one task (and whatever it depends on)</span>
+doit<span class="w"> </span>clean<span class="w">             </span><span class="c1"># remove generated files (downloaded data are kept)</span>
+pytest<span class="w">                 </span><span class="c1"># run the tests</span>
+ruff<span class="w"> </span>format<span class="w"> </span>.<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>ruff<span class="w"> </span>check<span class="w"> </span>--fix<span class="w"> </span>.
+</pre></div>
+</div>
+</section>
+</section>
+<section id="how-the-pipeline-is-organised">
+<h2>How the pipeline is organised<a class="headerlink" href="#how-the-pipeline-is-organised" title="Link to this heading">#</a></h2>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pull</span> <span class="o">-&gt;</span> <span class="n">tidy</span> <span class="o">-&gt;</span> <span class="n">dividend</span> <span class="n">growth</span> <span class="o">-&gt;</span> <span class="n">persistent</span> <span class="n">component</span> <span class="o">-&gt;</span> <span class="n">regressions</span>
+                      <span class="o">|</span>                    <span class="o">|</span>
+                      <span class="n">v</span>                    <span class="n">v</span>
+                  <span class="n">omissions</span> <span class="o">-&gt;</span> <span class="n">growth</span> <span class="n">incl</span><span class="o">.</span> <span class="n">omissions</span> <span class="o">-&gt;</span> <span class="n">extension</span> <span class="n">regressions</span>
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>Script</p></th>
+<th class="head"><p>Writes (in <code class="docutils literal notranslate"><span class="pre">_data/</span></code>)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Pull</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">pull_crsp.py</span></code>, <code class="docutils literal notranslate"><span class="pre">pull_fred.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">crsp_dsedist</span></code>, <code class="docutils literal notranslate"><span class="pre">crsp_dsedist_undated</span></code>, <code class="docutils literal notranslate"><span class="pre">crsp_dsenames</span></code>, <code class="docutils literal notranslate"><span class="pre">crsp_dsedelist</span></code>, <code class="docutils literal notranslate"><span class="pre">crsp_dsi</span></code>, <code class="docutils literal notranslate"><span class="pre">fred_macro</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Clean</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clean_dividends.py</span></code>, <code class="docutils literal notranslate"><span class="pre">clean_macro.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clean_dividend_events</span></code>, <code class="docutils literal notranslate"><span class="pre">clean_dividend_declarations</span></code>, <code class="docutils literal notranslate"><span class="pre">clean_dividend_ex_dates</span></code>, <code class="docutils literal notranslate"><span class="pre">dividend_filter_counts</span></code>, <code class="docutils literal notranslate"><span class="pre">clean_macro_quarterly</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Growth</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">calc_dividend_growth.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">matched_dividend_events</span></code>, <code class="docutils literal notranslate"><span class="pre">daily_dividend_growth</span></code>, <code class="docutils literal notranslate"><span class="pre">crsp_topdown_daily</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Filter</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">calc_persistent_component.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">persistent_component</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Tables II, IV</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">calc_predictive_regressions.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">regression_results</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Extension</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">calc_omissions.py</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_extensive_growth.py</span></code>, <code class="docutils literal notranslate"><span class="pre">calc_extension_regressions.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">omission_events</span></code>, <code class="docutils literal notranslate"><span class="pre">initiation_events</span></code>, <code class="docutils literal notranslate"><span class="pre">extensive_margin_index_quarterly</span></code>, <code class="docutils literal notranslate"><span class="pre">persistent_component_extensive</span></code>, <code class="docutils literal notranslate"><span class="pre">extension_*</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>Validation</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validate_data.py</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">validation_checks</span></code>, <code class="docutils literal notranslate"><span class="pre">validation_annual_reconciliation</span></code>, <code class="docutils literal notranslate"><span class="pre">validation_annual_coverage</span></code>, <code class="docutils literal notranslate"><span class="pre">validation_quick_resumption</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Exhibits</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">plot_figures.py</span></code>, <code class="docutils literal notranslate"><span class="pre">make_report_tables.py</span></code></p></td>
+<td><p>figures and <code class="docutils literal notranslate"><span class="pre">.tex</span></code> tables in <code class="docutils literal notranslate"><span class="pre">_output/</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Cleaning scripts only produce tidy data. Analysis lives in the <code class="docutils literal notranslate"><span class="pre">calc_*</span></code>
+scripts. Numbers transcribed from the published papers are in
+<code class="docutils literal notranslate"><span class="pre">src/paper_values.py</span></code>, which imports nothing from the pipeline.</p>
+<section id="configuration">
+<h3>Configuration<a class="headerlink" href="#configuration" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.env</span></code> (not committed): <code class="docutils literal notranslate"><span class="pre">WRDS_USERNAME</span></code>, and optionally <code class="docutils literal notranslate"><span class="pre">DATA_DIR</span></code>,
+<code class="docutils literal notranslate"><span class="pre">OUTPUT_DIR</span></code>, <code class="docutils literal notranslate"><span class="pre">USE_SYNTHETIC_DATA</span></code>. See <code class="docutils literal notranslate"><span class="pre">.env.example</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> (committed): everything that affects results. The sample
+dates <code class="docutils literal notranslate"><span class="pre">START_DATE</span></code> and <code class="docutils literal notranslate"><span class="pre">END_DATE</span></code>, matching windows, filter settings and
+test tolerances are module-level constants. They are never read from <code class="docutils literal notranslate"><span class="pre">.env</span></code>,
+so two people who build the same commit analyse the same sample.</p></li>
+</ul>
+</section>
+<section id="design-choices-you-should-know-about">
+<h3>Design choices you should know about<a class="headerlink" href="#design-choices-you-should-know-about" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p><strong>Prior-year match.</strong> The paper matches each announcement to the same firm’s
+announcement “in the same fiscal quarter one year earlier” without stating a
+rule. We take the announcement closest to 365 days earlier, within 45 days.</p></li>
+<li><p><strong>Two calendars.</strong> Announcements also happen on weekends. Figure 1 uses
+calendar days. The state-space model uses trading days, and an announcement
+on a non-trading day counts on the next trading day.</p></li>
+<li><p><strong>Simplified filter.</strong> The paper’s full model has jumps and stochastic
+volatility, estimated by Gibbs sampling. We estimate the paper’s no-jump
+model by maximum likelihood and, for the smooth series, a robust version:
+days with fewer than five matched announcers are treated as missing and
+measurement errors are Student-t. Coefficient magnitudes are therefore not
+expected to match the paper; signs and significance are.</p></li>
+<li><p><strong>Filtered state in regressions.</strong> Regressions use the filtered state,
+which at each date uses observations up to that date only. Figures show
+the smoothed state. The parameters behind the filtered state are estimated
+on the whole estimation sample, so the replication regressions are in
+sample; only the extension’s out-of-sample test freezes everything at the
+end of 2016.</p></li>
+<li><p><strong>Real or nominal growth in Table IV.</strong> The paper does not say which it
+uses; its consumption source (NIPA Table 2.3.5) is in current dollars,
+while the course description says real GDP. We compute both. Nominal growth
+reproduces all four published columns and real growth shows no
+predictability, so nominal is the replication target
+(<code class="docutils literal notranslate"><span class="pre">REPLICATION_MACRO_GROWTH</span></code> in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code>). We made this choice after
+seeing the results, and the report shows both.</p></li>
+<li><p><strong>Sample end.</strong> Every CRSP table we use is in CRSP’s legacy format, which
+ends with the December 2024 data. Later months exist only in CRSP’s new
+CIZ format, which records the same events differently: the four-digit
+distribution code that the paper’s sample rule rests on (ordinary cash
+dividend, payment frequency) is split into separate type, frequency and
+payment fields, and share codes 10 and 11 are replaced by security-type
+flags. Going past 2024 means rebuilding the pull and every filter and
+showing that the two formats agree over the years they share, so that a
+break at the switch is not read as a change in dividends. We have not done
+that, so the update ends in December 2024. It is the first next step.</p></li>
+</ol>
+</section>
+</section>
+<section id="extension">
+<h2>Extension<a class="headerlink" href="#extension" title="Link to this heading">#</a></h2>
+<p><em>Agreed with Jeremy Bejarano at the consultation. This section is what the
+extension is graded against.</em></p>
+<p><strong>The gap.</strong> The paper’s growth rate only uses firms that announce a dividend
+both today and one year earlier. A firm that stops paying drops out of the
+numerator and the denominator together, so the measure cannot see it.
+Pettenuzzo, Sabbatucci and Timmermann (2023, <em>Journal of Econometrics</em>) later
+added suspensions that they hand-collected from Capital IQ, 8-K filings and
+press releases, starting in 2005.</p>
+<p><strong>What we build.</strong> The same idea using CRSP alone, for the whole sample since
+1973, rebuilt by <code class="docutils literal notranslate"><span class="pre">doit</span></code>:</p>
+<ol class="arabic simple">
+<li><p><em>Inferred omissions.</em> A recurring dividend (not special, and with a
+frequency CRSP specifies) from an established payer creates an expectation
+of an announcement one year later. The expectation is met if a regular
+dividend is declared, or goes ex, from 45 days before to 100 days after
+the expected date. Ordinary dividends that CRSP records without a
+declaration date are pulled separately for this purpose
+(<code class="docutils literal notranslate"><span class="pre">_data/crsp_dsedist_undated.parquet</span></code>). If nothing arrives and the firm is
+still a listed common stock, we record an omission on the day the window
+closes (<code class="docutils literal notranslate"><span class="pre">_data/omission_events.parquet</span></code>). Initiations are inferred by the
+mirror rule.</p></li>
+<li><p><em>An omission index.</em> The quarterly share of expected dividends that were
+omitted, by count and dollar-weighted, dated by when it becomes known
+(<code class="docutils literal notranslate"><span class="pre">_data/extensive_margin_index_quarterly.parquet</span></code>).</p></li>
+<li><p><em>Growth including omissions.</em> Omitting firms enter the daily growth rate
+with zero in the numerator and their prior-year dividend in the
+denominator, and the persistent component is re-extracted
+(<code class="docutils literal notranslate"><span class="pre">_data/persistent_component_extensive.parquet</span></code>). An omission that falls on
+a day the robust filter does not use (fewer than five matched announcers)
+is carried to the next day it does use.</p></li>
+<li><p><em>A test.</em> The paper’s regressions for dividend, GDP and consumption growth,
+with the omission index added or with the persistent component replaced,
+in sample (1973–2024) and out of sample (parameters frozen at the end of
+2016, forecasts from 2017).</p></li>
+</ol>
+<p><strong>Who would use it.</strong> Anyone who uses the paper’s daily dividend growth series
+and wants to know how much the missing firms matter, and anyone who needs a
+long, reproducible history of dividend omissions without hand-collecting
+announcements.</p>
+<p><strong>How we will know it worked.</strong> Three criteria, fixed in
+<code class="docutils literal notranslate"><span class="pre">src/calc_extension_regressions.py</span></code> and <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code> before any result
+was produced:</p>
+<ol class="arabic simple">
+<li><p>In the quarterly dividend-growth regression on the full sample, the
+omission share has a negative coefficient with |t| ≥ 1.96.</p></li>
+<li><p>Adding the omission share raises the adjusted R².</p></li>
+<li><p>Out of sample, the specification with the omission share has a lower RMSE
+than the paper’s specification.</p></li>
+</ol>
+<p>The report prints the outcome of each. A criterion that fails is reported as
+failed.</p>
+<p><strong>What happened on CRSP data.</strong> The criteria never changed. The rule changed
+twice after we had seen results, both times because data validation found
+false omissions:</p>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>Version of the rule</p></th>
+<th class="head"><p>Criterion 1 (t)</p></th>
+<th class="head"><p>Criterion 2 (change in adjusted R²)</p></th>
+<th class="head"><p>Criterion 3 (RMSE ratio)</p></th>
+<th class="head"><p>Met</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>1. Symmetric 45-day window</p></td>
+<td><p>−2.67</p></td>
+<td><p>met</p></td>
+<td><p>met</p></td>
+<td><p>3 of 3</p></td>
+</tr>
+<tr class="row-odd"><td><p>2. 45 days early, 100 days late</p></td>
+<td><p>−1.58</p></td>
+<td><p>+0.25 points</p></td>
+<td><p>0.992</p></td>
+<td><p>2 of 3</p></td>
+</tr>
+<tr class="row-even"><td><p>3. Version 2, plus ex-dates and no expectations from unspecified frequencies (current)</p></td>
+<td><p>−1.05</p></td>
+<td><p>−0.06 points</p></td>
+<td><p>1.021</p></td>
+<td><p>0 of 3</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>Version 2 fixed firms that had only moved their board meeting by two or three
+months (the largest inferred suspenders of 2008 and 2009 included Exelon and
+Norfolk Southern). Version 3 fixed CRSP’s declaration dates. Under version 2,
+22.1% of the 5,219 inferred suspension starts were followed by a regular
+dividend within 100 days of being detected, and 203 of 250 in 1997. The cause
+was dividends that CRSP records without a declaration date (46,180 in our
+pull) or with a wrong one: AT&amp;T’s December 2016 dividend is dated 22 October,
+before the window for it opens. Version 3 also stops dividends of unspecified
+frequency from creating expectations: under version 2 the largest omission in
+the sample was the anniversary of Kroger’s 1988 recapitalization payment of
+$40 a share. Under version 3, 4.8% of 3,959 suspension starts are followed by a
+regular dividend within 100 days.</p>
+<p>Our reading: the predictive power of versions 1 and 2 came from errors in
+CRSP’s records, not from dividends. Once those are handled, omissions add
+nothing to what the persistent component already says, which supports the
+authors’ remark that suspensions have not mattered much historically, now
+with data back to 1973. Out of sample, no specification that adds the
+omission share beats the baseline at the 5% level (Clark–West, forecasts from
+2017; the test assumes nested models, so the specification that replaces the
+persistent component gets RMSE comparisons only), and for dividend growth the RMSE ratio is 1.021, or 1.079 without the
+four forecasts made in 2020 (<code class="docutils literal notranslate"><span class="pre">_data/extension_oos_robustness.parquet</span></code>).</p>
+<p>For nominal GDP and consumption growth the omission share is positive and
+significant in sample (t = 2.41 and 2.24), the opposite of the sign an
+omission signal should have. A check outside the pipeline found it is not
+significant in 1973–1989 or 1990–2019 on their own, nor with real growth.
+We read it as omissions and nominal growth both being higher in the 1970s and
+1980s, not as a forecast.</p>
+<p><strong>Data validation for the extension.</strong> Inferred suspending firms per year are
+compared with the hand-collected counts of the 2023 paper. The tolerance set in
+advance was 50%. On CRSP data 2020 passes (174 inferred, 198 hand-collected),
+but 2008 and 2009 do not (144 vs 78, 174 vs 76; under version 2 of the rule
+the counts were 178, 155 and 176). We checked six small banks our
+rule flags in 2009 against their filings
+(<code class="docutils literal notranslate"><span class="pre">data_manual/suspension_hand_check.csv</span></code>): all six stopped paying, and only one
+announced it in a stand-alone release. An announcement-based list misses such
+quiet suspensions. Six banks show that quiet suspensions exist, not that every
+extra firm in our count is one. After seeing these results we changed the 2008 and 2009
+checks to a recorded expected outcome (our count is at least theirs); 2020
+keeps the 50% tolerance. A second check came with version 3 of the rule, and
+its tolerance was fixed before version 3 was run on CRSP data: at most 10% of
+inferred suspension starts may be followed by a regular dividend within 100
+days of being detected (<code class="docutils literal notranslate"><span class="pre">_data/validation_quick_resumption.parquet</span></code>). The
+inference rule is also unit-tested on simulated data where the true
+suspensions are known, including dividends without a declaration date.</p>
+<p><strong>Known limits.</strong> CRSP only records dividends that were paid, so an omission is
+detected 100 days after the dividend was due. A firm that moves its
+declaration date by more than that is flagged by mistake. A dividend counts
+as paid if it is declared or goes ex in the window, which protects against
+missing or wrong declaration dates, but a dividend missing from CRSP
+altogether still looks like an omission. The ex-date route has a cost: a
+dividend declared before the window opens but going ex inside it also meets
+the expectation, so a firm with a long gap between declaration and ex-date
+that then stops paying is detected a quarter late. On CRSP data 1,096 of the
+352,859 met expectations are met this way. Counting only the ex-dates of
+undated dividends instead raises suspension starts from 3,959 to 4,282, but
+also the share followed by a dividend within 100 days from 4.8% to 10.3%, so
+most of the extra starts are misdated declarations. At most about 70 real
+suspension starts are detected a quarter late. (This check was raised in the
+review of PR #8 and is not part of the pipeline.)</p>
+<p>Because that late window is longer than a quarter, one declaration can meet
+two expectations: a quarterly payer that skips a single quarter, or cuts to
+semi-annual payments, produces no omission. The measure catches suspensions,
+not every missed payment (pinned by a test in <code class="docutils literal notranslate"><span class="pre">test_omissions.py</span></code>).</p>
+<p>An unmet expectation is dropped when the firm has left the listed common
+stocks by the time the window closes. That is right for mergers, but it also
+drops firms delisted for performance after missing a payment. On CRSP data
+there are 193 such cases since 1973; keeping them adds at most 7 suspending
+firms in any year and leaves the dollar omission share 0.9997 correlated with
+our version, so we keep the simpler rule.</p>
+</section>
+<section id="tests">
+<h2>Tests<a class="headerlink" href="#tests" title="Link to this heading">#</a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pytest
+</pre></div>
+</div>
+<div class="pst-scrollable-table-container"><table class="table">
+<thead>
+<tr class="row-odd"><th class="head"><p>File</p></th>
+<th class="head"><p>What it checks</p></th>
+<th class="head"><p>Needs WRDS data</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_clean_dividends.py</span></code></p></td>
+<td><p>each cleaning filter</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_dividend_growth.py</span></code></p></td>
+<td><p>matching rule, aggregation, the paper’s worked examples</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_persistent_component.py</span></code></p></td>
+<td><p>the filter recovers known parameters, resists outliers, never uses the future, freezes parameters after 2016</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_predictive_regressions.py</span></code></p></td>
+<td><p>timing of the regressions: next-period left-hand side, lags, period-end regressors</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_omissions.py</span></code></p></td>
+<td><p>the omission and initiation rules on hand-built cases, including missing and misdated declaration dates and dividends of unspecified frequency</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_extensive_growth.py</span></code></p></td>
+<td><p>growth that includes omitted dividends</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_extension_regressions.py</span></code></p></td>
+<td><p>the success scorecard, the out-of-sample split, the Clark–West test and the 2020 robustness ratio</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_synthetic_recovery.py</span></code></p></td>
+<td><p>the pipeline recovers suspensions and the growth component planted in simulated data, and does not mistake undated dividends for suspensions</p></td>
+<td><p>no</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test_validation.py</span></code></p></td>
+<td><p>every data validation check passed</p></td>
+<td><p>partly</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">test_replication_vs_paper.py</span></code></p></td>
+<td><p>observation counts, signs and significance against the paper</p></td>
+<td><p>yes</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>GitHub Actions runs <code class="docutils literal notranslate"><span class="pre">pytest</span></code> on every push and pull request
+(<code class="docutils literal notranslate"><span class="pre">.github/workflows/python_tests.yml</span></code>). It has no WRDS account, so tests that
+need CRSP data skip themselves there and run locally as part of <code class="docutils literal notranslate"><span class="pre">doit</span></code>.</p>
+<p>Tolerances are constants in <code class="docutils literal notranslate"><span class="pre">src/settings.py</span></code>. They were fixed before
+results existed, except for four choices we made after seeing results and
+state wherever they are used: nominal growth as the Table IV target, the
+Figure 3 range in <code class="docutils literal notranslate"><span class="pre">TOL_FIGURE3_RANGE</span></code> (−0.05 to 0.20; the paper describes
+roughly 0 to 0.15 and our maximum is 0.160), the one-sided 2008 and 2009
+suspension checks, and the quick-resumption check
+(<code class="docutils literal notranslate"><span class="pre">TOL_QUICK_RESUMPTION_MAX</span></code>), added with version 3 of the omission rule. If a replication test fails on real data, find out why and
+document it; do not loosen the tolerance.</p>
+</section>
+<section id="publishing-the-site">
+<h2>Publishing the site<a class="headerlink" href="#publishing-the-site" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">doit</span></code> builds the ChartBook site into <code class="docutils literal notranslate"><span class="pre">docs/</span></code> (ignored by git). To publish it
+on GitHub Pages:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ghp-import<span class="w"> </span>-n<span class="w"> </span>-p<span class="w"> </span>-f<span class="w"> </span>docs
+</pre></div>
+</div>
+<p>This pushes the contents of <code class="docutils literal notranslate"><span class="pre">docs/</span></code> to a <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> branch. Then, on GitHub:
+Settings → Pages → Source: “Deploy from a branch” → <code class="docutils literal notranslate"><span class="pre">gh-pages</span></code> / <code class="docutils literal notranslate"><span class="pre">(root)</span></code>.
+The site is built locally, not in GitHub Actions, because the build needs
+CRSP data.</p>
+</section>
+<section id="data-and-licensing">
+<h2>Data and licensing<a class="headerlink" href="#data-and-licensing" title="Link to this heading">#</a></h2>
+<p>CRSP data are licensed and must never be committed. <code class="docutils literal notranslate"><span class="pre">_data/</span></code> and <code class="docutils literal notranslate"><span class="pre">_output/</span></code>
+are in <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>, as is <code class="docutils literal notranslate"><span class="pre">.env</span></code>. Do not add data files with <code class="docutils literal notranslate"><span class="pre">git</span> <span class="pre">add</span> <span class="pre">-f</span></code>.</p>
+</section>
+<section id="project-template">
+<h2>Project template<a class="headerlink" href="#project-template" title="Link to this heading">#</a></h2>
+<p>Scaffolded with <a class="reference external" href="https://cruft.github.io/cruft/">cruft</a> from
+<a class="reference external" href="https://github.com/backofficedev/cookiecutter_chartbook">cookiecutter_chartbook</a>.
+<code class="docutils literal notranslate"><span class="pre">cruft</span> <span class="pre">check</span></code> tells you whether the template has moved on; <code class="docutils literal notranslate"><span class="pre">cruft</span> <span class="pre">update</span></code>
+pulls in its changes.</p>
+</section>
+</section>
+
+<div class="section ablog__blog_comments">
+   
+</div>
+
+                </article>
+              
+
+              
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="right-next"
+       href="project_overview.html"
+       title="next page">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">next</p>
+        <p class="prev-next-title">Project Overview</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item"><div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> Contents
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#table-of-contents">Table of Contents</a><ul class="nav section-nav flex-column">
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#pipeline-specs">Pipeline Specs</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-the-paper-does">What the paper does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-this-repository-does">What this repository does</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#results-at-a-glance">Results at a glance</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#quick-start">Quick start</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#running-without-wrds">Running without WRDS</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#useful-commands">Useful commands</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#how-the-pipeline-is-organised">How the pipeline is organised</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#configuration">Configuration</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#design-choices-you-should-know-about">Design choices you should know about</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extension">Extension</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tests">Tests</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#publishing-the-site">Publishing the site</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#data-and-licensing">Data and licensing</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#project-template">Project template</a></li>
+</ul>
+  </nav></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+<div class="bd-footer-content__inner container">
+  
+  <div class="footer-item">
+    
+<p class="component-author">
+By Gaoyuan Li, Bowen Gong, Chenqi Wang
+</p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+
+  <p class="copyright">
+    
+      © Copyright 2026, Gaoyuan Li, Bowen Gong, Chenqi Wang.
+      <br/>
+    
+  </p>
+
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+  <div class="footer-item">
+    
+  </div>
+  
+</div>
+          </footer>
+        
+
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9"></script>
+
+  <footer class="bd-footer">
+  </footer>
+  </body>
+</html>
