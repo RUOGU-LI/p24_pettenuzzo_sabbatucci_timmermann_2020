@@ -10,6 +10,8 @@ Replication, update and extension of
 FINM 32800 final project (Autumn 2026), project 24.
 Group: Gaoyuan Li, Bowen Gong, Chenqi Wang.
 
+Published site: <https://ruogu-li.github.io/p24_pettenuzzo_sabbatucci_timmermann_2020/>
+
 ## What the paper does
 
 On any day, between zero and more than a hundred firms announce dividends.
